@@ -1,0 +1,2 @@
+# suikanotanenakushitai
+ゲーム「スイカのタネをなくすまで」
