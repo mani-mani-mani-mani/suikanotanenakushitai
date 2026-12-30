@@ -98,9 +98,14 @@
           <p>・10世代以内にタネが0になるか、10世代目が終了した時点でリザルトに進みます。</p>
         </div>
 
-        <button type="button" id="btn-start-game" class="btn-farm w-full sm:w-72 py-4 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-lg rounded-full border-b-4 border-[#B71C1C] shadow-md">
-          ゲームスタート
-        </button>
+        <div class="flex flex-col items-center gap-3">
+          <button type="button" id="btn-start-game" class="btn-farm w-full sm:w-72 py-4 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-lg rounded-full border-b-4 border-[#B71C1C] shadow-md">
+            ゲームスタート
+          </button>
+          <button type="button" id="btn-open-dex-start" class="btn-farm w-full sm:w-72 py-3 bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] font-extrabold text-base rounded-full border-2 border-[#FFCC80] shadow-sm">
+            図鑑を見る（<span id="start-dex-count">0</span> / 52）
+          </button>
+        </div>
 
         <!-- PR / 広告（楽天アフィリエイト：種なしスイカ） -->
         <div class="ad-slot mt-6 pt-5 border-t-2 border-[#FFE0B2] flex flex-col items-center justify-center max-w-full">
@@ -281,6 +286,9 @@
           <button type="button" id="btn-download-result-img" class="btn-farm w-full sm:w-48 py-3.5 bg-[#FFB300] hover:bg-[#FFA000] text-[#3E2723] font-extrabold text-base rounded-full border-b-4 border-[#FF6F00] shadow-md">
             画像を保存
           </button>
+          <button type="button" id="btn-open-dex-result" class="btn-farm w-full sm:w-44 py-3.5 bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] font-extrabold text-base rounded-full border-2 border-[#FFCC80] shadow-md">
+            図鑑を見る
+          </button>
           <button type="button" id="btn-restart-from-result" class="btn-farm w-full sm:w-52 py-3.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-extrabold text-base rounded-full border-b-4 border-[#1B5E20] shadow-md">
             最初から遊ぶ
           </button>
@@ -308,6 +316,45 @@
         <button type="button" id="btn-restart-from-gameover" class="btn-farm w-full sm:w-72 py-3.5 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-base sm:text-lg rounded-full border-b-4 border-[#B71C1C]">
           最初からやり直す
         </button>
+      </div>
+    </section>
+
+
+    <!-- 7. スイカ図鑑画面（全52種） -->
+    <section id="screen-dex" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-xl border-2 border-[#FFCC80] p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b-2 border-[#FFE0B2]">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-0.5 rounded-full bg-[#FFB300] text-[#3E2723] text-xs font-extrabold">コレクション</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#3E2723]">スイカ図鑑</h2>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-[#6D4C41] mt-1">
+              発見数：<span id="dex-progress-text" class="text-[#2E7D32] font-extrabold">0 / 52</span>（<span id="dex-progress-pct">0</span>%）
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-close-dex" class="btn-farm px-5 py-2.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs sm:text-sm font-extrabold rounded-xl border-b-4 border-[#1B5E20]">
+              戻る
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-3 bg-[#FFF3E0] rounded-full overflow-hidden border border-[#FFCC80] mb-4">
+          <div id="dex-progress-bar" class="h-full bg-[#2E7D32] transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- カテゴリタブ -->
+        <div id="dex-tabs" class="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" data-cat="all" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">すべて (52)</button>
+          <button type="button" data-cat="mutation" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">超突然変異 (36)</button>
+          <button type="button" data-cat="poison" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">毒性 (4)</button>
+          <button type="button" data-cat="ex" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">タネ0 EX (4)</button>
+          <button type="button" data-cat="normal" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">通常 (8)</button>
+        </div>
+
+        <!-- 図鑑グリッド -->
+        <div id="dex-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3"></div>
       </div>
     </section>
 
@@ -1362,6 +1409,254 @@
         };
       }
 
+
+      // ==========================================
+      // スイカ図鑑（全52種・localStorage保存）
+      // ==========================================
+      const DEX_STORAGE_KEY = 'watermelon_game_dex_v1';
+      let currentDexCategory = 'all';
+      let dexReturnScreen = 'screen-start';
+
+      const DEX_CATALOG = (function () {
+        const list = [];
+        const mutSpecies = [
+          { key: 'melon', label: '高級網目メロン', emoji: '🍈', trait: { speciesTrait: 'melon' } },
+          { key: 'star', label: 'スター・スイカ', emoji: '★', trait: { shapeTrait: 'star' } },
+          { key: 'square', label: 'キューブ・スイカ', emoji: '■', trait: { shapeTrait: 'square' } },
+          { key: 'rainbow', label: 'レインボー・スイカ', emoji: '🌈', trait: { colorTrait: 'rainbow' } },
+          { key: 'curry', label: 'カレー味', emoji: '🍛', trait: { flavorTrait: 'curry' } },
+          { key: 'cucumber', label: 'キュウリ味', emoji: '🥒', trait: { flavorTrait: 'cucumber' } },
+          { key: 'sushi', label: '寿司味', emoji: '🍣', trait: { flavorTrait: 'sushi' } },
+          { key: 'ramen', label: 'ラーメン味', emoji: '🍜', trait: { flavorTrait: 'ramen' } },
+          { key: 'mint', label: 'チョコミント味', emoji: '🌿', trait: { flavorTrait: 'mint' } }
+        ];
+        const tiers = ['S+', 'S', 'A', 'B'];
+        let num = 1;
+        // 1. 超突然変異種 9種 × 4ランク = 36種
+        mutSpecies.forEach(sp => {
+          tiers.forEach(t => {
+            list.push({
+              id: `mut_${sp.key}_${t}`,
+              num: num++,
+              category: 'mutation',
+              name: `${sp.label}`,
+              badge: `特別ブランド (${t}${sp.emoji})`,
+              trait: sp.trait
+            });
+          });
+        });
+        // 2. 毒性 4種
+        const poisons = [
+          { lv: 1, name: '危険なスイカ（弱毒）', badge: '最低評価 (F) Lv.1' },
+          { lv: 2, name: '猛毒スイカ（中度）', badge: '最低評価 (F) Lv.2' },
+          { lv: 3, name: '致死性スイカ（強度）', badge: '最低評価 (F) Lv.3' },
+          { lv: 4, name: '終末レベルの毒スイカ（極度）', badge: '最低評価 (F) Lv.4' }
+        ];
+        poisons.forEach(p => {
+          list.push({
+            id: `poison_${p.lv}`,
+            num: num++,
+            category: 'poison',
+            name: p.name,
+            badge: p.badge,
+            trait: { stats: { shape: 50 } }
+          });
+        });
+        // 3. タネ0達成 EX × 4
+        const exList = [
+          { key: 'EX+', name: '神話級の完全無欠スイカ', badge: 'EX+✨（平均80以上）' },
+          { key: 'EX', name: '伝説の完全無種子スイカ', badge: 'EX✨（平均60〜79）' },
+          { key: 'EX-', name: '荒削りな完全無種子スイカ', badge: 'EX-✨（平均40〜59）' },
+          { key: 'EX?', name: '代償が大きすぎた無種子スイカ', badge: 'EX?✨（平均39以下）' }
+        ];
+        exList.forEach(ex => {
+          list.push({
+            id: `ex_${ex.key}`,
+            num: num++,
+            category: 'ex',
+            name: ex.name,
+            badge: ex.badge,
+            trait: { stats: { shape: 90 } }
+          });
+        });
+        // 4. 通常ランク（S〜E）8種
+        const normals = [
+          { rank: 'S', name: '伝説の極上スイカ', badge: 'ランク S' },
+          { rank: 'A+', name: '超特秀ギフトスイカ', badge: 'ランク A+' },
+          { rank: 'A', name: '特秀ブランドスイカ', badge: 'ランク A' },
+          { rank: 'B+', name: '人気の直売所スイカ', badge: 'ランク B+' },
+          { rank: 'B', name: 'おいしい定番スイカ', badge: 'ランク B' },
+          { rank: 'C', name: 'ふつうのスイカ', badge: 'ランク C' },
+          { rank: 'D', name: '残念なスイカ', badge: 'ランク D' },
+          { rank: 'E', name: '廃棄処分のスイカ', badge: 'ランク E' }
+        ];
+        normals.forEach(n => {
+          list.push({
+            id: `normal_${n.rank}`,
+            num: num++,
+            category: 'normal',
+            name: n.name,
+            badge: n.badge,
+            trait: { stats: { shape: 75 } }
+          });
+        });
+        return list;
+      })();
+
+      function loadDexData() {
+        try {
+          const raw = localStorage.getItem(DEX_STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveDexData(data) {
+        try {
+          localStorage.setItem(DEX_STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {
+          // 保存不可環境は無視
+        }
+      }
+
+      function resolveDexEntryId(fruit) {
+        if (!fruit) return null;
+        // 第1優先：毒あり
+        if (fruit.poisonLevel && fruit.poisonLevel > 0) {
+          return `poison_${clamp(fruit.poisonLevel, 1, 4)}`;
+        }
+        // 第2優先：タネ0達成 EX
+        if (fruit.seedCount === 0) {
+          const excludeKeys = ['seedless'];
+          if (fruit.flavorTrait && FLAVOR_INFO[fruit.flavorTrait]) excludeKeys.push('sweetness');
+          if (fruit.shapeTrait === 'star' || fruit.shapeTrait === 'square') excludeKeys.push('shape');
+          if (fruit.colorTrait === 'rainbow') excludeKeys.push('color');
+          const effectiveKeys = getEffectiveStatKeys(excludeKeys);
+          const effectiveAvg = Math.round(
+            effectiveKeys.reduce((sum, k) => sum + (fruit.stats[k] || 0), 0) / Math.max(1, effectiveKeys.length)
+          );
+          if (effectiveAvg >= 80) return 'ex_EX+';
+          if (effectiveAvg >= 60) return 'ex_EX';
+          if (effectiveAvg >= 40) return 'ex_EX-';
+          return 'ex_EX?';
+        }
+        // 第3優先：超突然変異種
+        const isMelon = fruit.speciesTrait === 'melon';
+        const flavorKey = fruit.flavorTrait && FLAVOR_INFO[fruit.flavorTrait] ? fruit.flavorTrait : null;
+        const shapeKey = (fruit.shapeTrait === 'star' || fruit.shapeTrait === 'square') ? fruit.shapeTrait : null;
+        const colorKey = fruit.colorTrait === 'rainbow' ? 'rainbow' : null;
+        if (isMelon || flavorKey || shapeKey || colorKey) {
+          const excludeKeys = [];
+          if (flavorKey) excludeKeys.push('sweetness');
+          if (shapeKey) excludeKeys.push('shape');
+          if (colorKey) excludeKeys.push('color');
+          const effectiveKeys = getEffectiveStatKeys(excludeKeys);
+          const effectiveAvg = Math.round(
+            effectiveKeys.reduce((sum, k) => sum + (fruit.stats[k] || 0), 0) / Math.max(1, effectiveKeys.length)
+          );
+          const tier = getMutationTier(effectiveAvg);
+          const spKey = isMelon ? 'melon' : (flavorKey || shapeKey || colorKey);
+          return `mut_${spKey}_${tier}`;
+        }
+        // 第4優先：通常ランク（S〜Eの全8種）
+        const avg = Math.round(STAT_KEYS.reduce((s, k) => s + (fruit.stats[k] || 0), 0) / STAT_KEYS.length);
+        if (avg >= 88) return 'normal_S';
+        if (avg >= 80) return 'normal_A+';
+        if (avg >= 72) return 'normal_A';
+        if (avg >= 64) return 'normal_B+';
+        if (avg >= 56) return 'normal_B';
+        if (avg >= 46) return 'normal_C';
+        if (avg >= 35) return 'normal_D';
+        return 'normal_E';
+      }
+
+      function recordDexEntry(fruit) {
+        const entryId = resolveDexEntryId(fruit);
+        if (!entryId) return { isNew: false };
+        const data = loadDexData();
+        const prev = data[entryId];
+        const isNew = !prev;
+        data[entryId] = {
+          count: prev ? prev.count + 1 : 1,
+          firstGen: prev ? prev.firstGen : state.generation
+        };
+        saveDexData(data);
+        updateStartDexCount();
+        return { isNew, entryId };
+      }
+
+      function updateStartDexCount() {
+        const data = loadDexData();
+        const found = DEX_CATALOG.filter(e => Boolean(data[e.id])).length;
+        const el = document.getElementById('start-dex-count');
+        if (el) el.textContent = String(found);
+      }
+
+      function renderDexScreen() {
+        const data = loadDexData();
+        const total = DEX_CATALOG.length;
+        const foundTotal = DEX_CATALOG.filter(e => Boolean(data[e.id])).length;
+        const pct = Math.round((foundTotal / total) * 100);
+
+        document.getElementById('dex-progress-text').textContent = `${foundTotal} / ${total}`;
+        document.getElementById('dex-progress-pct').textContent = String(pct);
+        document.getElementById('dex-progress-bar').style.width = `${pct}%`;
+
+        document.querySelectorAll('.dex-tab-btn').forEach(btn => {
+          const active = btn.dataset.cat === currentDexCategory;
+          btn.className = active
+            ? 'dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-[#2E7D32] text-white border-[#1B5E20] shadow-sm'
+            : 'dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-[#FFF3E0] text-[#5D4037] border-[#FFCC80] hover:bg-[#FFE0B2]';
+        });
+
+        const grid = document.getElementById('dex-grid');
+        grid.innerHTML = '';
+
+        const filtered = currentDexCategory === 'all'
+          ? DEX_CATALOG
+          : DEX_CATALOG.filter(e => e.category === currentDexCategory);
+
+        filtered.forEach(entry => {
+          const rec = data[entry.id];
+          const discovered = Boolean(rec);
+          const card = document.createElement('div');
+          card.className = discovered
+            ? 'flex flex-col items-center p-2.5 sm:p-3 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80] text-center shadow-sm'
+            : 'flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl bg-[#EFEBE9]/70 border-2 border-dashed border-[#BCAAA4] text-center min-h-[132px]';
+
+          if (discovered) {
+            card.innerHTML = `
+              <span class="self-start text-[10px] font-extrabold text-[#8D6E63]">No.${String(entry.num).padStart(2, '0')}</span>
+              <div class="my-1">${createWatermelonSVG(entry.trait, 54)}</div>
+              <div class="text-[11px] sm:text-xs font-extrabold text-[#3E2723] leading-tight">${entry.name}</div>
+              <div class="mt-1 px-1.5 py-0.5 rounded-full bg-[#FFF9F0] border border-[#FFCC80] text-[9px] sm:text-[10px] font-bold text-[#2E7D32]">${entry.badge}</div>
+              <div class="mt-1 text-[9px] sm:text-[10px] font-bold text-[#6D4C41]">初：第${rec.firstGen}世代 / ${rec.count}回</div>
+            `;
+          } else {
+            card.innerHTML = `
+              <span class="self-start text-[10px] font-extrabold text-[#A1887F]">No.${String(entry.num).padStart(2, '0')}</span>
+              <div class="text-2xl my-2 opacity-40">❓</div>
+              <div class="text-xs font-extrabold text-[#8D6E63]">？？？</div>
+              <div class="mt-1 text-[9px] font-bold text-[#A1887F]">未発見</div>
+            `;
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function openDexScreen(fromScreenId) {
+        dexReturnScreen = fromScreenId || 'screen-start';
+        renderDexScreen();
+        showScreen('screen-dex');
+      }
+
+      function closeDexScreen() {
+        showScreen(dexReturnScreen || 'screen-start');
+      }
+
       // ==========================================
       // ゲーム開始（初期化）
       // ==========================================
@@ -2259,6 +2554,10 @@
         if (!fruit) return;
 
         const evaluation = evaluateFruit(fruit);
+        const dexRes = recordDexEntry(fruit);
+        if (dexRes.isNew) {
+          showToast('図鑑に新しいスイカが登録されました！');
+        }
         state.finalResult = { fruit, evaluation };
 
         document.getElementById('result-gen-badge').textContent = state.endingReason || `第${state.generation}世代 評価`;
@@ -2467,6 +2766,15 @@
       // ==========================================
       function bindEvents() {
         document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+        document.getElementById('btn-open-dex-start').addEventListener('click', () => openDexScreen('screen-start'));
+        document.getElementById('btn-open-dex-result').addEventListener('click', () => openDexScreen('screen-result'));
+        document.getElementById('btn-close-dex').addEventListener('click', closeDexScreen);
+        document.querySelectorAll('.dex-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentDexCategory = btn.dataset.cat || 'all';
+            renderDexScreen();
+          });
+        });
         document.getElementById('btn-auto-seeds').addEventListener('click', autoSelectRemainingSeeds);
         document.getElementById('btn-clear-seeds').addEventListener('click', clearSelectedSeeds);
         document.getElementById('btn-start-farm').addEventListener('click', startFarming);
@@ -2523,6 +2831,7 @@
           heroEl.innerHTML = createWatermelonSVG({ stats: { shape: 82 } }, 128);
         }
         bindEvents();
+        updateStartDexCount();
       });
     })();
   </script>
