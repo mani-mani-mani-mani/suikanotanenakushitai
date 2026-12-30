@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スイカのタネがなくなるまで</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+      background: linear-gradient(180deg, #FFF9F0 0%, #FFF3E0 55%, #E8F5E9 100%);
+      color: #3E2723;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .btn-farm {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-farm:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-farm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+    .soil-plot {
+      background: radial-gradient(circle at 50% 35%, #6D4C41 0%, #4E342E 75%, #3E2723 100%);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(62, 39, 35, 0.16);
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    .animate-sway {
+      animation: sway 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- 共通ヘッダー -->
+  <header class="sticky top-0 z-30 bg-[#FFF9F0]/95 backdrop-blur border-b-2 border-[#FFCC80] shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#2E7D32] border-2 border-[#E53935]"></span>
+        <h1 class="text-base sm:text-lg font-extrabold text-[#2E7D32] tracking-tight">スイカのタネがなくなるまで</h1>
+      </div>
+      <div id="header-gen-badge" class="hidden text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7]">
+        第<span id="header-gen-num">1</span>世代 / 10
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-2.5 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- 1. スタート画面 -->
+    <section id="screen-start" class="screen active">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-xl border-2 border-[#FFCC80] p-6 sm:p-10 text-center max-w-2xl mx-auto mt-3">
+        <div id="hero-watermelon" class="flex justify-center mb-4"></div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-[#2E7D32] leading-tight mb-3">
+          スイカのタネがなくなるまで
+        </h2>
+        <p class="text-sm sm:text-base font-bold text-[#5D4037] leading-relaxed mb-6">
+          10世代以内に、タネのまったくない最高のスイカを育て上げましょう。<br>
+          タネを選んで畑に植え、咲いた花同士を交配させて次世代へつなぎます。
+        </p>
+
+        <div class="bg-[#FFF3E0] border-2 border-[#FFCC80] rounded-2xl p-4 text-left text-xs sm:text-sm text-[#4E342E] space-y-2 mb-7">
+          <div class="font-extrabold text-sm text-[#2E7D32]">あそびかた</div>
+          <p>・最初にランダムで提示される20粒から、育てるタネを最大9粒選びます。</p>
+          <p>・タネには「形・甘さ・耐病性・タネの少なさ・色味」の5つのステータスがあります。</p>
+          <p>・花が咲いたら交配（または自家受粉）を行い、できた実から次の世代のタネを育てます。</p>
+          <p>・10世代以内にタネが0になるか、10世代目が終了した時点でリザルトに進みます。</p>
+        </div>
+
+        <button type="button" id="btn-start-game" class="btn-farm w-full sm:w-72 py-4 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-lg rounded-full border-b-4 border-[#B71C1C] shadow-md">
+          ゲームスタート
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. タネ選択画面 -->
+    <section id="screen-select" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-lg border-2 border-[#FFCC80] p-3.5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b-2 border-[#FFE0B2]">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-0.5 rounded-full bg-[#2E7D32] text-white text-xs font-extrabold">第<span id="select-gen-num">1</span>世代</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#3E2723]">育てるタネを選んでください</h2>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-[#6D4C41] mt-1">
+              タネをタップするとステータスグラフが見られます（選択中：<span id="select-count" class="text-[#E53935] font-extrabold">0</span> / <span id="select-max">9</span>粒）
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-auto-seeds" class="btn-farm px-4 py-2 bg-[#FFB300] hover:bg-[#FFA000] text-[#3E2723] text-xs sm:text-sm font-extrabold rounded-xl border-b-4 border-[#FF6F00]">
+              おまかせ
+            </button>
+            <button type="button" id="btn-clear-seeds" class="btn-farm px-3 py-2 bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] text-xs sm:text-sm font-extrabold rounded-xl border-2 border-[#FFCC80]">
+              解除
+            </button>
+          </div>
+        </div>
+
+        <!-- 並び替え（ソート）バー -->
+        <div class="mb-4 p-2.5 sm:p-3 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80] flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-extrabold text-[#5D4037] shrink-0">並び替え：</span>
+          <div id="seed-sort-buttons" class="flex flex-wrap gap-1.5">
+            <button type="button" data-sort="default" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">元の順</button>
+            <button type="button" data-sort="avg" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">平均</button>
+            <button type="button" data-sort="shape" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">形</button>
+            <button type="button" data-sort="sweetness" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">甘さ</button>
+            <button type="button" data-sort="resistance" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">耐病性</button>
+            <button type="button" data-sort="seedless" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">タネの少なさ</button>
+            <button type="button" data-sort="color" class="seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition">色味</button>
+          </div>
+        </div>
+
+        <div id="seed-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3"></div>
+
+        <div class="mt-6 pt-4 border-t-2 border-[#FFE0B2] flex justify-center">
+          <button type="button" id="btn-start-farm" disabled class="btn-farm w-full sm:w-80 py-3.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-extrabold text-base sm:text-lg rounded-full border-b-4 border-[#1B5E20] shadow-md">
+            育成を始める
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 育成・開花・交配・結実画面（3×3グリッド固定） -->
+    <section id="screen-farm" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-lg border-2 border-[#FFCC80] p-3 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3 pb-3 border-b-2 border-[#FFE0B2]">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-0.5 rounded-full bg-[#2E7D32] text-white text-xs font-extrabold">第<span id="farm-gen-num">1</span>世代</span>
+              <h2 id="farm-phase-title" class="text-base sm:text-xl font-extrabold text-[#3E2723]">タネを植えました</h2>
+            </div>
+            <p id="farm-phase-desc" class="text-xs sm:text-sm font-bold text-[#6D4C41] mt-1">
+              2秒後に花が咲きます…
+            </p>
+          </div>
+
+          <div id="farm-timer-box" class="flex flex-col items-center w-full sm:w-44">
+            <div class="w-full bg-[#FFF3E0] rounded-full h-3.5 overflow-hidden border border-[#FFCC80]">
+              <div id="farm-progress-bar" class="bg-[#2E7D32] h-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <span class="text-xs font-bold text-[#5D4037] mt-1">残り <span id="farm-timer-text">2.0</span> 秒</span>
+          </div>
+        </div>
+
+        <!-- 交配コントロールバー -->
+        <div id="pollination-controls" class="hidden mb-3 p-2.5 sm:p-3 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="text-xs sm:text-sm font-bold text-[#5D4037]">
+            <span id="pollination-guide">花を2つタップして交配できます。自家受粉は「ステータス」から行えます。</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" id="btn-auto-pair" class="btn-farm px-3 py-1.5 sm:py-2 bg-[#FFB300] hover:bg-[#FFA000] text-[#3E2723] text-xs font-extrabold rounded-xl border-b-4 border-[#FF6F00]">
+              おまかせ
+            </button>
+            <button type="button" id="btn-reset-pairs" class="btn-farm px-3 py-1.5 sm:py-2 bg-[#FFF9F0] hover:bg-[#FFE0B2] text-[#5D4037] text-xs font-extrabold rounded-xl border-2 border-[#FFCC80]">
+              交配をリセット
+            </button>
+            <button type="button" id="btn-pollinate-done" disabled class="btn-farm px-4 py-1.5 sm:py-2 bg-[#E53935] hover:bg-[#D32F2F] text-white text-xs sm:text-sm font-extrabold rounded-xl border-b-4 border-[#B71C1C]">
+              受粉完了
+            </button>
+          </div>
+        </div>
+
+        <!-- 9つの畝 -->
+        <div id="plots-grid" class="grid grid-cols-3 gap-1.5 sm:gap-3.5"></div>
+
+        <!-- 結実後の進行ボタン -->
+        <div id="harvest-actions" class="hidden mt-5 pt-4 border-t-2 border-[#FFE0B2] flex justify-center">
+          <button type="button" id="btn-next-gen" class="btn-farm w-full sm:w-80 py-3.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-extrabold text-base sm:text-lg rounded-full border-b-4 border-[#1B5E20] shadow-md">
+            次世代のタネを選ぶ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. リザルトに出すスイカの選択画面 -->
+    <section id="screen-choose-final" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-xl border-2 border-[#FFCC80] p-4 sm:p-8 text-center">
+        <span id="ending-reason-badge" class="inline-block px-4 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] text-xs sm:text-sm font-extrabold mb-2">
+          第10世代 到達！
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#3E2723]">リザルトに出すスイカを選んでください</h2>
+        <p class="text-xs sm:text-sm font-bold text-[#6D4C41] mt-1">
+          育てたスイカの中から1玉を選び、「これにする」を押すと評価結果が表示されます。
+        </p>
+
+        <div id="final-fruit-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-6"></div>
+
+        <div class="mt-6 pt-4 border-t-2 border-[#FFE0B2] flex flex-col items-center gap-2">
+          <p id="final-selected-hint" class="text-xs sm:text-sm font-bold text-[#6D4C41]">
+            スイカを1つタップして選んでください。
+          </p>
+          <button type="button" id="btn-confirm-final-fruit" disabled class="btn-farm w-full sm:w-80 py-3.5 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-base sm:text-lg rounded-full border-b-4 border-[#B71C1C]">
+            これにする
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. リザルト画面 -->
+    <section id="screen-result" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-xl border-2 border-[#FFCC80] p-5 sm:p-8 max-w-3xl mx-auto">
+        <div class="text-center mb-5">
+          <span id="result-gen-badge" class="inline-block px-4 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7] text-xs sm:text-sm font-extrabold mb-2">
+            最終評価
+          </span>
+          <div id="result-rank-badge" class="text-3xl sm:text-4xl font-extrabold text-[#E53935] my-1">
+            ランク S
+          </div>
+          <h2 id="result-title" class="text-xl sm:text-2xl font-extrabold text-[#3E2723] mt-1">
+            伝説のスイカ
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-[#FFF3E0] border-2 border-[#FFCC80] rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-col items-center justify-center">
+            <div id="result-watermelon-svg" class="mb-2"></div>
+            <div id="result-seed-info" class="text-xs sm:text-sm font-extrabold text-[#5D4037] bg-[#FFF9F0] px-3 py-1 rounded-full border border-[#FFCC80]">
+              タネの数：0粒
+            </div>
+          </div>
+          <div class="flex flex-col items-center">
+            <div id="result-radar-chart" class="w-full max-w-[300px]"></div>
+            <div id="result-stats-list" class="w-full mt-2 grid grid-cols-1 gap-1.5 text-xs sm:text-sm font-bold"></div>
+          </div>
+        </div>
+
+        <div id="result-comment-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-[#E8F5E9] border-2 border-[#A5D6A7] text-sm sm:text-base font-bold text-[#1B5E20] leading-relaxed"></div>
+
+        <!-- シェア用PNGプレビュー -->
+        <div id="result-share-preview-wrap" class="hidden mt-5 p-3 sm:p-4 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-[#5D4037]">Xシェア用画像プレビュー（長押しでも保存可）</span>
+            <span id="result-share-status" class="text-[11px] font-bold text-[#2E7D32]">準備完了</span>
+          </div>
+          <img id="result-share-preview-img" alt="リザルト共有画像プレビュー" class="w-full rounded-xl border border-[#FFCC80] shadow-sm bg-[#FFF9F0]">
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row justify-center items-center gap-3 flex-wrap">
+          <button type="button" id="btn-share-x" class="btn-farm w-full sm:w-56 py-3.5 bg-[#111827] hover:bg-[#000000] text-white font-extrabold text-base rounded-full border-b-4 border-[#374151] shadow-md">
+            結果をXでつぶやく
+          </button>
+          <button type="button" id="btn-download-result-img" class="btn-farm w-full sm:w-48 py-3.5 bg-[#FFB300] hover:bg-[#FFA000] text-[#3E2723] font-extrabold text-base rounded-full border-b-4 border-[#FF6F00] shadow-md">
+            画像を保存
+          </button>
+          <button type="button" id="btn-restart-from-result" class="btn-farm w-full sm:w-52 py-3.5 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-extrabold text-base rounded-full border-b-4 border-[#1B5E20] shadow-md">
+            最初から遊ぶ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ゲームオーバー画面 -->
+    <section id="screen-gameover" class="screen">
+      <div class="bg-[#FFF9F0] rounded-3xl shadow-xl border-2 border-[#FFCC80] p-6 sm:p-10 max-w-xl mx-auto text-center mt-6">
+        <div class="text-5xl mb-3">🥀</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#B71C1C] mb-3">ゲームオーバー</h2>
+        <p id="gameover-reason" class="text-sm sm:text-base font-bold text-[#5D4037] leading-relaxed mb-6">
+          すべての畝が枯れてしまいました。
+        </p>
+        <button type="button" id="btn-restart-from-gameover" class="btn-farm w-full sm:w-72 py-3.5 bg-[#E53935] hover:bg-[#D32F2F] text-white font-extrabold text-base sm:text-lg rounded-full border-b-4 border-[#B71C1C]">
+          最初からやり直す
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- タネ／花／スイカ ステータス詳細モーダル -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div id="detail-modal-card" class="bg-[#FFF9F0] rounded-3xl shadow-2xl border-2 border-[#FFCC80] w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="modal-title" class="text-lg font-extrabold text-[#2E7D32]">タネの詳細</h3>
+          <p id="modal-subtitle" class="text-xs font-bold text-[#6D4C41]"></p>
+          <div id="modal-zero-seed-badge" class="hidden mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFB300] to-[#FFD54F] text-[#3E2723] text-xs font-extrabold border border-[#F57F17] shadow-sm">
+            ✨ タネ0達成！
+          </div>
+        </div>
+        <button type="button" id="btn-modal-close-x" class="w-8 h-8 rounded-full bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] font-extrabold border border-[#FFCC80] flex items-center justify-center">
+          ×
+        </button>
+      </div>
+
+      <!-- 前後ナビゲーション -->
+      <div id="modal-seed-nav" class="hidden mb-3 flex items-center justify-between gap-2 bg-[#FFF3E0] border-2 border-[#FFCC80] rounded-2xl p-1.5">
+        <button type="button" id="btn-modal-prev" class="btn-farm px-3 py-1.5 bg-[#FFF9F0] hover:bg-[#FFE0B2] text-[#3E2723] text-xs font-extrabold rounded-xl border border-[#FFCC80]">
+          ← 前へ
+        </button>
+        <div class="text-center leading-tight">
+          <div id="modal-seed-pos" class="text-xs font-extrabold text-[#2E7D32]">1 / 20</div>
+          <div class="text-[10px] font-bold text-[#8D6E63]">左右スワイプで切替</div>
+        </div>
+        <button type="button" id="btn-modal-next" class="btn-farm px-3 py-1.5 bg-[#FFF9F0] hover:bg-[#FFE0B2] text-[#3E2723] text-xs font-extrabold rounded-xl border border-[#FFCC80]">
+          次へ →
+        </button>
+      </div>
+
+      <!-- 親の実の形質表示 -->
+      <div id="modal-parent-box" class="hidden mb-3 p-3 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80] flex items-center gap-3">
+        <div id="modal-parent-svg" class="shrink-0"></div>
+        <div class="text-xs font-bold text-[#5D4037] space-y-0.5 min-w-0">
+          <div id="modal-parent-title" class="font-extrabold text-[#3E2723]"></div>
+          <div id="modal-parent-cross" class="text-[#6D4C41]"></div>
+          <div id="modal-parent-stats" class="text-[11px] leading-snug text-[#5D4037]"></div>
+        </div>
+      </div>
+
+      <div id="modal-radar-chart" class="flex justify-center my-1"></div>
+      <div id="modal-stats-bars" class="space-y-2 mt-2 mb-4"></div>
+
+      <!-- 花モーダル用：現在の交配相手ごとの個別解除ボタン -->
+      <div id="modal-plot-partners-box" class="hidden mb-4 p-3 rounded-2xl bg-[#FFF3E0] border-2 border-[#FFCC80]">
+        <div class="text-xs font-extrabold text-[#5D4037] mb-2">現在の交配相手</div>
+        <div id="modal-plot-partners-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button type="button" id="btn-modal-primary" class="btn-farm flex-1 py-3 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#1B5E20]">
+          このタネを選ぶ
+        </button>
+        <button type="button" id="btn-modal-close" class="btn-farm px-5 py-3 bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] text-sm font-extrabold rounded-xl border-2 border-[#FFCC80]">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] opacity-0 translate-y-3 bg-[#3E2723] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 定数・ステータス定義
+      // ==========================================
+      const MAX_GENERATIONS = 10;
+      const MAX_PLOTS = 9;
+      const INITIAL_SEED_COUNT = 20;
+      const GROWTH_DURATION_MS = 2000;
+      // 超突然変異の発生確率：1%
+      const SUPER_MUTATION_PROB = 0.01;
+
+      const STAT_KEYS = ['shape', 'sweetness', 'resistance', 'seedless', 'color'];
+      const STAT_LABELS = {
+        shape: '形',
+        sweetness: '甘さ',
+        resistance: '耐病性',
+        seedless: 'タネの少なさ',
+        color: '色味'
+      };
+      const STAT_COLORS = {
+        shape: '#5E35B1',
+        sweetness: '#E53935',
+        resistance: '#2E7D32',
+        seedless: '#FB8C00',
+        color: '#D81B60'
+      };
+
+      const FLAVOR_INFO = {
+        curry: {
+          label: 'カレー味',
+          emoji: '🍛',
+          title: 'スパイシー・スイカ「カレー味」',
+          comments: {
+            'S+': '甘さゼロの代わりに本格的なスパイスが香る衝撃の突然変異！基礎能力まで異次元の仕上がりで、名店がこぞって買い付ける伝説の「カレー果実」になりました。',
+            'S': '本格的なスパイスの香りが広がる突然変異！土台の品質もしっかりしており、スパイス界の革命児としてSNSで話題沸騰中です。',
+            'A': 'まさかのカレー味への変異という大事件ですが、クオリティにはややムラあり。キャンプの余興や話題作りにはぴったりの珍品です。',
+            'B': '激レアなカレー味を引いたのに基礎ステータスがボロボロ…。辛さと雑味が混ざり合い、罰ゲーム以外では誰も手を出せない問題作です。'
+          }
+        },
+        cucumber: {
+          label: 'キュウリ味',
+          emoji: '🥒',
+          title: 'さっぱりスイカ「キュウリ味」',
+          comments: {
+            'S+': '甘さゼロながら極上のみずみずしさに化けた突然変異！残りの能力も完璧で、高級料亭が前菜として奪い合う奇跡のサラダ果実が誕生しました。',
+            'S': '驚くほど爽やかな後味の突然変異！品質も安定しており、塩をふるだけで極上のおつまみになる新定番として定着しました。',
+            'A': '見た目はスイカなのに中身はキュウリという珍事。少し青臭さが目立つものの、「夏の冷やし野菜」として一定のファンがついています。',
+            'B': 'せっかくキュウリ味に変異したのに土台がスカスカ。みずみずしさも足りず、「普通のキュウリを買った方が早い」と酷評されてしまいました…。'
+          }
+        },
+        sushi: {
+          label: '寿司味',
+          emoji: '🍣',
+          title: '衝撃のスイカ「寿司味」',
+          comments: {
+            'S+': 'すし酢とネタの旨味が押し寄せる奇跡の突然変異！基礎ステータスまで最高峰で、予約数年待ちの高級寿司店と肩を並べる伝説の果実です。',
+            'S': 'なぜか寿司の風味が広がる衝撃の突然変異！完成度も申し分なく、回転寿司チェーンとのコラボで大バズりしました。',
+            'A': '口に入れた瞬間「寿司だ！」と驚かせる一発芸は健在。ただし全体のバランスは荒削りで、企画モノの珍品止まりです。',
+            'B': '激レアの寿司味を引いたものの基礎能力が低すぎました…。すし酢のクセだけが悪目立ちし、食卓が静まり返る怪作です。'
+          }
+        },
+        ramen: {
+          label: 'ラーメン味',
+          emoji: '🍜',
+          title: 'こってりスイカ「ラーメン味」',
+          comments: {
+            'S+': 'スイカなのにスープのコクと香ばしさが広がる怪作！土台まで完璧に整っており、全国のラーメン通が行列を作る伝説の一杯（一玉）に昇華しました。',
+            'S': 'こってりスープの風味が押し寄せる突然変異！基礎品質もしっかりしており、夜食ニーズを完璧に捉えた看板商品です。',
+            'A': '見た目のギャップとラーメンの香りは強烈ですが、仕上がりはまだ不安定。「一度は食べてみたいゲテモノ枠」として記憶に残ります。',
+            'B': 'せっかくラーメン味に化けたのにステータスが壊滅的…。コクが薄く伸びきった風味になってしまい、企画動画のネタにされる始末です。'
+          }
+        },
+        mint: {
+          label: 'チョコミント味',
+          emoji: '🌿',
+          title: '清涼スイカ「チョコミント味」',
+          comments: {
+            'S+': '甘さゼロの代わりに強烈な清涼感が駆け抜ける突然変異！全ステータスが高水準で噛み合い、全国のチョコミン党が崇める伝説の夏スイーツとなりました。',
+            'S': '爽快なミントの香りが広がる突然変異！土台の仕上がりも良好で、熱狂的なファンに支えられる人気ブランドです。',
+            'A': '珍味としてのインパクトは抜群ですが、やや歯磨き粉っぽさが残る荒削りな出来。好みが真っ二つに分かれる個性派です。',
+            'B': '激レア変異を引き当てたものの基礎体力が伴わず、ただスースーするだけの問題作に…。チョコミン党からもそっと距離を置かれてしまいました。'
+          }
+        }
+      };
+      const FLAVOR_KEYS = Object.keys(FLAVOR_INFO);
+
+      const SPECIAL_MUTATION_INFO = {
+        melon: {
+          emoji: '🍈',
+          title: '高級網目メロン',
+          excludeStat: null,
+          comments: {
+            'S+': 'スイカ改良の果てにまさかの高級網目メロンが突然変異！さらに全ステータスが高水準でまとまり、市場の常識を塗り替える伝説級の一玉です。',
+            'S': 'スイカから網目メロンへ変異する奇跡の珍品。上品な香りと確かな土台を兼ね備え、贈答品としても十分な存在感があります。',
+            'A': 'まさかの網目メロン化という大事件！ただし中身はやや荒削りで、「見た目の衝撃は本物」と語られる個性派です。',
+            'B': '奇跡的にメロンへ変異したものの、基礎ステータスがかなり厳しめ。珍しさだけで話題になる、ある意味で危険な一玉です。'
+          }
+        },
+        star: {
+          emoji: '★',
+          title: 'スター・スイカ（星形）',
+          excludeStat: 'shape',
+          comments: {
+            'S+': '滅多に出ない星形への突然変異に加え、残りの能力が圧巻の完成度！美術品と最高級果実が同居した、歴史に残る奇跡の一玉です。',
+            'S': '丸さこそ0ながら、可愛すぎる星形へ変異した激レア個体！品質もしっかりしており、贈答用の人気ブランドとして確立されました。',
+            'A': '星形のビジュアルはSNS映え抜群ですが、基礎ステータスはもうひと息。切って食べるより飾って楽しむ珍品です。',
+            'B': '奇跡の星形を引いたのに土台の数値がボロボロ…。見た目の可愛さだけで押し切った、観賞専用の残念な一玉です。'
+          }
+        },
+        square: {
+          emoji: '■',
+          title: 'キューブ・スイカ（四角）',
+          excludeStat: 'shape',
+          comments: {
+            'S+': '冷蔵庫に完璧に収まる四角形への突然変異に加え、残りのステータスも最高峰！機能美と極上の品質を兼ね備えた伝説のキューブです。',
+            'S': '画期的な四角いフォルムへ変異した激レア個体！基礎の出来も申し分なく、ギフト需要で全国から注文が殺到しています。',
+            'A': '収納性の高さは話題になりますが、中身はやや荒削り。「アイデアは一級品、中身はこれから」と評される個性派です。',
+            'B': 'せっかく四角く変異したのに基礎ステータスが低すぎました…。ただの緑色のサイコロと揶揄される厳しい結果です。'
+          }
+        },
+        rainbow: {
+          emoji: '🌈',
+          title: 'レインボー・スイカ',
+          excludeStat: 'color',
+          comments: {
+            'S+': '赤さの基準を超越した奇跡の七色変異に加え、残りの能力まで異次元の高水準！美術館が買い取るレベルの伝説的アート果実です。',
+            'S': '目を奪う七色のカラーへ変異した激レア個体！土台の仕上がりも良好で、世界中で新ブランドとして高く評価されています。',
+            'A': '虹色のインパクトは圧倒的ですが、品質面はややムラあり。イベントや展示会の目玉として重宝される珍品です。',
+            'B': '激レアの七色変異を引き当てたものの基礎能力が追いつかず…。派手な見た目だけの完全に一発屋になってしまいました。'
+          }
+        }
+      };
+
+      const ZERO_STAT_COMMENTS = {
+        shape: '形は完全に崩壊しており、スイカというより謎の塊です。',
+        sweetness: '甘さは完全にゼロ。もはや水分を含んだ無味の塊で、食べる意味が見当たりません。',
+        resistance: '耐病性が皆無で、少しの環境変化ですぐに腐敗する致命的な弱さです。',
+        seedless: '中身がタネでぎっしり埋まっており、果肉を探す方が難しい始末です。',
+        color: '色味が絶望的に悪く、食欲を根こそぎ奪う異様な見た目です。'
+      };
+
+      // ==========================================
+      // 状態・タイマー管理
+      // ==========================================
+      let svgIdCounter = 0;
+      let growthIntervalId = null;
+      let growthTimeoutId = null;
+      let toastTimeoutId = null;
+      let modalContext = { mode: null, id: null };
+      let preparedSharePayload = null;
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      function createInitialState() {
+        return {
+          generation: 1,
+          phase: 'start',
+          seedPool: [],
+          selectedSeedIds: [],
+          seedSortKey: 'default',
+          plots: [],
+          selectedPlotIndex: null,
+          harvestedFruits: [],
+          selectedFinalFruitId: null,
+          endingReason: '',
+          zeroSeedAchievedGen: null,
+          finalResult: null
+        };
+      }
+
+      let state = createInitialState();
+
+      // ==========================================
+      // ユーティリティ
+      // ==========================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, Math.round(val)));
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clearGrowthTimers() {
+        if (growthIntervalId !== null) {
+          clearInterval(growthIntervalId);
+          growthIntervalId = null;
+        }
+        if (growthTimeoutId !== null) {
+          clearTimeout(growthTimeoutId);
+          growthTimeoutId = null;
+        }
+      }
+
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimeoutId !== null) clearTimeout(toastTimeoutId);
+        toastTimeoutId = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-3');
+        }, 2400);
+      }
+
+      function showScreen(screenId) {
+        clearGrowthTimers();
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+
+        const headerBadge = document.getElementById('header-gen-badge');
+        const headerGenNum = document.getElementById('header-gen-num');
+        if (headerBadge && headerGenNum) {
+          if (screenId === 'screen-start') {
+            headerBadge.classList.add('hidden');
+          } else {
+            headerBadge.classList.remove('hidden');
+            headerGenNum.textContent = String(state.generation);
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function getSeedAverage(seed) {
+        return Math.round(STAT_KEYS.reduce((s, k) => s + (seed.stats[k] || 0), 0) / STAT_KEYS.length);
+      }
+
+      function getSortedSeeds() {
+        const key = state.seedSortKey || 'default';
+        const list = [...state.seedPool];
+        if (key === 'default') return list;
+        if (key === 'avg') {
+          return list.sort((a, b) => getSeedAverage(b) - getSeedAverage(a));
+        }
+        return list.sort((a, b) => (b.stats[key] || 0) - (a.stats[key] || 0));
+      }
+
+      function getEffectiveStatKeys(excludeKeys = []) {
+        return STAT_KEYS.filter(k => !excludeKeys.includes(k));
+      }
+
+      function getMutationTier(avg) {
+        if (avg >= 80) return 'S+';
+        if (avg >= 60) return 'S';
+        if (avg >= 40) return 'A';
+        return 'B';
+      }
+
+      // ==========================================
+      // 実写風スイカ＆網目メロンSVG
+      // ==========================================
+      function createWatermelonSVG(traitObj, size) {
+        const uid = 'wm' + (++svgIdCounter);
+        const isMelon = !!(traitObj && (traitObj.speciesTrait === 'melon' || traitObj.isMelon));
+        if (isMelon) {
+          return `
+            <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md max-w-full h-auto">
+              <defs>
+                <radialGradient id="${uid}_melon_skin" cx="35%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#E6EE9C"/>
+                  <stop offset="35%" stop-color="#C5E1A5"/>
+                  <stop offset="72%" stop-color="#9CCC65"/>
+                  <stop offset="100%" stop-color="#689F38"/>
+                </radialGradient>
+                <radialGradient id="${uid}_melon_shade" cx="68%" cy="72%" r="65%">
+                  <stop offset="0%" stop-color="#000000" stop-opacity="0.28"/>
+                  <stop offset="55%" stop-color="#000000" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="${uid}_melon_gloss" cx="33%" cy="28%" r="28%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                </radialGradient>
+                <clipPath id="${uid}_melon_clip">
+                  <ellipse cx="50" cy="54" rx="39" ry="37"/>
+                </clipPath>
+              </defs>
+              <ellipse cx="50" cy="92" rx="32" ry="5.5" fill="rgba(0,0,0,0.2)"/>
+              <path d="M50,20 L50,11" stroke="#6D4C41" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M35,11 C42,9 58,9 65,11" fill="none" stroke="#8D6E63" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="50" cy="54" rx="39" ry="37" fill="url(#${uid}_melon_skin)" stroke="#558B2F" stroke-width="1"/>
+              <g clip-path="url(#${uid}_melon_clip)" stroke="#F1F8E9" stroke-width="1.4" fill="none" opacity="0.72">
+                <path d="M10,36 Q30,28 50,36 T90,36"/>
+                <path d="M8,52 Q30,44 50,52 T92,52"/>
+                <path d="M12,68 Q32,60 50,68 T88,68"/>
+                <path d="M26,18 Q18,40 26,64 T24,90"/>
+                <path d="M42,16 Q36,42 42,66 T40,92"/>
+                <path d="M58,16 Q64,42 58,66 T60,92"/>
+                <path d="M74,18 Q82,40 74,64 T76,90"/>
+                <path d="M16,26 L84,82"/>
+                <path d="M84,26 L16,82"/>
+              </g>
+              <g clip-path="url(#${uid}_melon_clip)">
+                <rect x="0" y="0" width="100" height="100" fill="url(#${uid}_melon_shade)"/>
+                <ellipse cx="36" cy="34" rx="16" ry="10" transform="rotate(-24 36 34)" fill="url(#${uid}_melon_gloss)"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        const shapeTrait = (traitObj && traitObj.shapeTrait)
+          ? traitObj.shapeTrait
+          : (traitObj && (traitObj.superTrait === 'star' || traitObj.superTrait === 'square') ? traitObj.superTrait : null);
+        const colorTrait = (traitObj && traitObj.colorTrait)
+          ? traitObj.colorTrait
+          : (traitObj && traitObj.superTrait === 'rainbow' ? 'rainbow' : null);
+
+        const isRainbow = colorTrait === 'rainbow';
+        const isStar = shapeTrait === 'star';
+        const isSquare = shapeTrait === 'square';
+        const shapeStat = (traitObj && traitObj.stats && typeof traitObj.stats.shape === 'number')
+          ? traitObj.stats.shape : 80;
+
+        const rx = isSquare ? 42 : (isStar ? 44 : 40 + ((shapeStat - 50) / 50) * 3);
+        const ry = isSquare ? 42 : (isStar ? 44 : 39 - ((shapeStat - 50) / 50) * 1.5);
+
+        let skinGradStops = '';
+        let stripeColor = '#0E3313';
+        let stripeOpacity = '0.88';
+
+        if (isRainbow) {
+          skinGradStops = `
+            <stop offset="0%" stop-color="#FF5252"/>
+            <stop offset="22%" stop-color="#FFCA28"/>
+            <stop offset="45%" stop-color="#66BB6A"/>
+            <stop offset="68%" stop-color="#29B6F6"/>
+            <stop offset="100%" stop-color="#7E57C2"/>
+          `;
+          stripeColor = '#FFFFFF';
+          stripeOpacity = '0.42';
+        } else {
+          skinGradStops = `
+            <stop offset="0%" stop-color="#7EC46B"/>
+            <stop offset="28%" stop-color="#3E8A38"/>
+            <stop offset="68%" stop-color="#1E5420"/>
+            <stop offset="100%" stop-color="#0D2B10"/>
+          `;
+        }
+
+        let bodyShapeEl = '';
+        let clipShapeEl = '';
+        if (isStar) {
+          const pts = '50,6 63,34 94,38 71,59 77,90 50,74 23,90 29,59 6,38 37,34';
+          bodyShapeEl = `<polygon points="${pts}" fill="url(#${uid}_skin)" stroke="#123816" stroke-width="1.2" stroke-linejoin="round"/>`;
+          clipShapeEl = `<polygon points="${pts}"/>`;
+        } else if (isSquare) {
+          bodyShapeEl = `<rect x="11" y="13" width="78" height="76" rx="14" ry="14" fill="url(#${uid}_skin)" stroke="#123816" stroke-width="1.2"/>`;
+          clipShapeEl = `<rect x="11" y="13" width="78" height="76" rx="14" ry="14"/>`;
+        } else {
+          bodyShapeEl = `<ellipse cx="50" cy="52" rx="${rx}" ry="${ry}" fill="url(#${uid}_skin)" stroke="#123816" stroke-width="1"/>`;
+          clipShapeEl = `<ellipse cx="50" cy="52" rx="${rx}" ry="${ry}"/>`;
+        }
+
+        const stripes = `
+          <g clip-path="url(#${uid}_clip)" opacity="${stripeOpacity}">
+            <path d="M50,10 C47,30 53,68 50,94" stroke="${stripeColor}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <path d="M35,12 C28,32 30,70 36,92" stroke="${stripeColor}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M65,12 C72,32 70,70 64,92" stroke="${stripeColor}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M22,18 C11,40 13,68 24,87" stroke="${stripeColor}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <path d="M78,18 C89,40 87,68 76,87" stroke="${stripeColor}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <path d="M12,30 C4,48 6,66 15,82" stroke="${stripeColor}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M88,30 C96,48 94,66 85,82" stroke="${stripeColor}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md max-w-full h-auto">
+            <defs>
+              <radialGradient id="${uid}_skin" cx="36%" cy="32%" r="68%">
+                ${skinGradStops}
+              </radialGradient>
+              <radialGradient id="${uid}_shade" cx="65%" cy="72%" r="65%">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#000000" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="${uid}_gloss" cx="33%" cy="28%" r="28%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="${uid}_clip">${clipShapeEl}</clipPath>
+            </defs>
+            <ellipse cx="50" cy="91" rx="34" ry="6" fill="rgba(0,0,0,0.22)"/>
+            <path d="M49,16 C48,9 54,4 60,7 C63,8 61,12 58,11 C55,10 52,12 51,16" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+            ${bodyShapeEl}
+            ${stripes}
+            <g clip-path="url(#${uid}_clip)">
+              <rect x="0" y="0" width="100" height="100" fill="url(#${uid}_shade)"/>
+              <ellipse cx="36" cy="31" rx="18" ry="11" transform="rotate(-24 36 31)" fill="url(#${uid}_gloss)"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      function createFlowerSVG(size) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" class="animate-sway max-w-full h-auto">
+            <path d="M40,72 Q38,52 40,42" stroke="#2E7D32" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M40,60 Q26,56 22,66 Q33,70 40,62" fill="#43A047"/>
+            <path d="M40,56 Q54,50 58,60 Q48,66 40,58" fill="#388E3C"/>
+            <g transform="translate(40,32)">
+              <ellipse cx="0" cy="-14" rx="8" ry="13" fill="#FDD835"/>
+              <ellipse cx="13" cy="-4" rx="8" ry="13" transform="rotate(72 13 -4)" fill="#FBC02D"/>
+              <ellipse cx="8" cy="12" rx="8" ry="13" transform="rotate(144 8 12)" fill="#FDD835"/>
+              <ellipse cx="-8" cy="12" rx="8" ry="13" transform="rotate(216 -8 12)" fill="#FBC02D"/>
+              <ellipse cx="-13" cy="-4" rx="8" ry="13" transform="rotate(288 -13 -4)" fill="#FDD835"/>
+              <circle cx="0" cy="0" r="6.5" fill="#F57F17"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      function createSeedSVG(size) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" class="max-w-full h-auto">
+            <path d="M20,4 C28,15 31,24 27,31 C24,36 16,36 13,31 C9,24 12,15 20,4 Z" fill="#212121" stroke="#000" stroke-width="1"/>
+            <ellipse cx="17" cy="21" rx="2.5" ry="6" transform="rotate(12 17 21)" fill="#616161" opacity="0.65"/>
+          </svg>
+        `;
+      }
+
+      function createRadarChartSVG(stats, width) {
+        const w = 340;
+        const h = 264;
+        const cx = 170;
+        const cy = 132;
+        const maxR = 78;
+        const levels = [0.25, 0.5, 0.75, 1];
+        const angles = STAT_KEYS.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / STAT_KEYS.length);
+
+        const polyPoints = (ratioArr) =>
+          ratioArr.map((r, i) => {
+            const x = cx + Math.cos(angles[i]) * maxR * r;
+            const y = cy + Math.sin(angles[i]) * maxR * r;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          }).join(' ');
+
+        const gridLines = levels.map(l =>
+          `<polygon points="${polyPoints([l, l, l, l, l])}" fill="none" stroke="#FFCC80" stroke-width="1"/>`
+        ).join('');
+
+        const axesLines = angles.map(a => {
+          const x = cx + Math.cos(a) * maxR;
+          const y = cy + Math.sin(a) * maxR;
+          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#FFCC80" stroke-width="1"/>`;
+        }).join('');
+
+        const dataRatios = STAT_KEYS.map(k => clamp(stats[k] || 0, 0, 100) / 100);
+        const dataPolygon = `<polygon points="${polyPoints(dataRatios)}" fill="rgba(46, 125, 50, 0.28)" stroke="#2E7D32" stroke-width="2.5"/>`;
+
+        const dots = dataRatios.map((r, i) => {
+          const x = cx + Math.cos(angles[i]) * maxR * r;
+          const y = cy + Math.sin(angles[i]) * maxR * r;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#E53935" stroke="#fff" stroke-width="1.5"/>`;
+        }).join('');
+
+        const labels = STAT_KEYS.map((k, i) => {
+          const labelR = maxR + 22;
+          const x = cx + Math.cos(angles[i]) * labelR;
+          const y = cy + Math.sin(angles[i]) * labelR;
+          let anchor = 'middle';
+          if (Math.cos(angles[i]) > 0.35) anchor = 'start';
+          else if (Math.cos(angles[i]) < -0.35) anchor = 'end';
+          const dy = Math.sin(angles[i]) > 0.5 ? 10 : (Math.sin(angles[i]) < -0.5 ? -2 : 4);
+          return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="800" fill="#3E2723">${STAT_LABELS[k]}</text>`;
+        }).join('');
+
+        return `
+          <svg width="${width}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" class="max-w-full h-auto">
+            ${gridLines}
+            ${axesLines}
+            ${dataPolygon}
+            ${dots}
+            ${labels}
+          </svg>
+        `;
+      }
+
+      // ==========================================
+      // 遺伝・突然変異ロジック
+      // ==========================================
+      function applyTraitStatLocks(stats, traits) {
+        if (traits.shapeTrait === 'star' || traits.shapeTrait === 'square') {
+          stats.shape = 0;
+        }
+        if (traits.colorTrait === 'rainbow') {
+          stats.color = 0;
+        }
+        if (traits.flavorTrait) {
+          stats.sweetness = 0;
+        }
+        return stats;
+      }
+
+      // 親の配列から形質（毒含む）を継承：無毒親が混ざるほど薄まり、全親が同じでも85%で継承（15%で解除）
+      function inheritTrait(parentValues, rng = Math.random) {
+        const nonNull = parentValues.filter(v => v !== null && v !== undefined && v !== '');
+        if (nonNull.length === 0) return null;
+
+        const allSame = parentValues.length === nonNull.length && nonNull.every(v => v === nonNull[0]);
+        if (allSame) {
+          return rng() < 0.85 ? nonNull[0] : null;
+        }
+
+        const picked = parentValues[Math.floor(rng() * parentValues.length)];
+        return picked || null;
+      }
+
+      function createRandomStats() {
+        return {
+          shape: randInt(20, 82),
+          sweetness: randInt(20, 82),
+          resistance: randInt(25, 82),
+          seedless: randInt(10, 25),
+          color: randInt(20, 82)
+        };
+      }
+
+      function generateInitialSeeds() {
+        const seeds = [];
+        for (let i = 0; i < INITIAL_SEED_COUNT; i++) {
+          seeds.push({
+            id: `g1-s${i + 1}`,
+            generation: 1,
+            stats: createRandomStats(),
+            speciesTrait: null,
+            shapeTrait: null,
+            colorTrait: null,
+            flavorTrait: null,
+            poisonLevel: 0,
+            sourcePlotNum: null,
+            crossLabel: '',
+            parentFruit: null
+          });
+        }
+        return seeds;
+      }
+
+      function syncSeedlessAndSeedCount(stats) {
+        const seedlessVal = clamp(stats.seedless, 0, 100);
+        const seedCount = seedlessVal >= 100 ? 0 : clamp(10 - Math.floor((seedlessVal / 100) * 9), 1, 10);
+        if (seedCount === 0) {
+          stats.seedless = 100;
+        } else {
+          stats.seedless = Math.min(99, seedlessVal);
+        }
+        return seedCount;
+      }
+
+      function isPlotMelon(plot) {
+        return !!(plot && plot.seed && plot.seed.speciesTrait === 'melon');
+      }
+
+      function getValidPartnerEntries(plot, allPlots) {
+        if (!plot || !Array.isArray(plot.partners)) return [];
+        const selfIsMelon = isPlotMelon(plot);
+        const valid = [];
+        plot.partners.forEach(p => {
+          if (p === 'self') {
+            valid.push({ partner: plot, label: '自家受粉' });
+          } else {
+            const other = allPlots.find(x => x.index === p);
+            if (!other || !other.seed) return;
+            if (selfIsMelon === isPlotMelon(other)) {
+              valid.push({ partner: other, label: `#${other.index + 1}` });
+            }
+          }
+        });
+        return valid;
+      }
+
+      function createFruitWithSpeciesMelon(plot, stats, crossLabels) {
+        const seedCount = syncSeedlessAndSeedCount(stats);
+        return {
+          id: `g${state.generation}-p${plot.index + 1}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          generation: state.generation,
+          sourcePlotNum: plot.index + 1,
+          crossLabel: crossLabels.join(' × '),
+          stats,
+          speciesTrait: 'melon',
+          shapeTrait: null,
+          colorTrait: null,
+          flavorTrait: null,
+          poisonLevel: 0,
+          seedCount
+        };
+      }
+
+      function createFruitFromPlot(plot, allPlots) {
+        const validEntries = getValidPartnerEntries(plot, allPlots);
+        if (validEntries.length === 0) return null;
+
+        const parentPlots = validEntries.map(e => e.partner);
+        const crossLabels = validEntries.map(e => e.label);
+
+        const sources = [plot, ...parentPlots];
+        const newStats = {};
+        STAT_KEYS.forEach(k => {
+          const avg = sources.reduce((sum, src) => sum + src.seed.stats[k], 0) / sources.length;
+          if (k === 'seedless') {
+            let gain = randInt(-6, 10);
+            if (avg >= 90) {
+              gain = Math.round(gain * 0.45);
+              if (gain > 3) gain = 3;
+            } else if (avg >= 80) {
+              gain = Math.round(gain * 0.65);
+              if (gain > 5) gain = 5;
+            }
+            newStats[k] = clamp(avg + gain, 0, 100);
+          } else {
+            const fluctuation = randInt(-18, 22);
+            newStats[k] = clamp(avg + fluctuation, 0, 100);
+          }
+        });
+
+        if (Math.random() < 0.14) {
+          const mutKey = STAT_KEYS[randInt(0, STAT_KEYS.length - 1)];
+          if (mutKey === 'seedless') {
+            const cur = newStats[mutKey];
+            const bonus = cur >= 85 ? 4 : (cur >= 70 ? 7 : 10);
+            newStats[mutKey] = clamp(cur + (Math.random() < 0.55 ? bonus : -8), 0, 100);
+          } else {
+            newStats[mutKey] = clamp(newStats[mutKey] + (Math.random() < 0.55 ? 24 : -22), 0, 100);
+          }
+        }
+
+        // 親からの形質継承（毒も inheritTrait 方式で無毒親が混ざると薄まり、全親が毒でも15%で無毒化）
+        let speciesTrait = inheritTrait(sources.map(s => s.seed.speciesTrait || null));
+        let shapeTrait = inheritTrait(sources.map(s => s.seed.shapeTrait || null));
+        let colorTrait = inheritTrait(sources.map(s => s.seed.colorTrait || null));
+        let flavorTrait = inheritTrait(sources.map(s => s.seed.flavorTrait || null));
+        let poisonLevel = Number(inheritTrait(sources.map(s => s.seed.poisonLevel > 0 ? s.seed.poisonLevel : null))) || 0;
+
+        // 超突然変異の発生判定（1%）
+        if (speciesTrait !== 'melon' && Math.random() < SUPER_MUTATION_PROB) {
+          const candidates = ['melon', 'star', 'square', 'rainbow', ...FLAVOR_KEYS];
+          const picked = candidates[randInt(0, candidates.length - 1)];
+
+          if (picked === 'melon') {
+            return createFruitWithSpeciesMelon(plot, newStats, crossLabels);
+          } else if (picked === 'star' || picked === 'square') {
+            shapeTrait = picked;
+          } else if (picked === 'rainbow') {
+            colorTrait = 'rainbow';
+          } else {
+            flavorTrait = picked;
+          }
+        }
+
+        // 毒性変異（新規発生1.5%：Lv.1〜4均等抽選、継承時15%で+1進行・最大Lv.4）
+        if (speciesTrait !== 'melon') {
+          if (poisonLevel > 0) {
+            if (Math.random() < 0.15) {
+              poisonLevel = Math.min(4, poisonLevel + 1);
+            }
+          } else if (Math.random() < 0.015) {
+            poisonLevel = randInt(1, 4);
+          }
+        }
+
+        applyTraitStatLocks(newStats, { shapeTrait, colorTrait, flavorTrait });
+
+        const seedCount = syncSeedlessAndSeedCount(newStats);
+
+        return {
+          id: `g${state.generation}-p${plot.index + 1}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          generation: state.generation,
+          sourcePlotNum: plot.index + 1,
+          crossLabel: crossLabels.join(' × '),
+          stats: newStats,
+          speciesTrait,
+          shapeTrait,
+          colorTrait,
+          flavorTrait,
+          poisonLevel,
+          seedCount
+        };
+      }
+
+      function createSeedsFromFruit(fruit) {
+        const list = [];
+        for (let i = 0; i < fruit.seedCount; i++) {
+          const childStats = {};
+          STAT_KEYS.forEach(k => {
+            if (k === 'seedless') {
+              const step = fruit.stats[k] >= 80 ? randInt(-6, 3) : randInt(-8, 5);
+              childStats[k] = clamp(fruit.stats[k] + step, 0, 100);
+            } else {
+              childStats[k] = clamp(fruit.stats[k] + randInt(-12, 14), 0, 100);
+            }
+          });
+          childStats.seedless = Math.min(99, childStats.seedless);
+
+          applyTraitStatLocks(childStats, fruit);
+
+          list.push({
+            id: `${fruit.id}-s${i + 1}`,
+            generation: state.generation + 1,
+            stats: childStats,
+            speciesTrait: fruit.speciesTrait || null,
+            shapeTrait: fruit.shapeTrait || null,
+            colorTrait: fruit.colorTrait || null,
+            flavorTrait: fruit.flavorTrait || null,
+            poisonLevel: fruit.poisonLevel || 0,
+            sourcePlotNum: fruit.sourcePlotNum,
+            crossLabel: fruit.crossLabel,
+            parentFruit: {
+              sourcePlotNum: fruit.sourcePlotNum,
+              crossLabel: fruit.crossLabel,
+              stats: { ...fruit.stats },
+              speciesTrait: fruit.speciesTrait || null,
+              shapeTrait: fruit.shapeTrait || null,
+              colorTrait: fruit.colorTrait || null,
+              flavorTrait: fruit.flavorTrait || null,
+              poisonLevel: fruit.poisonLevel || 0,
+              seedCount: fruit.seedCount
+            }
+          });
+        }
+        return list;
+      }
+
+      // ==========================================
+      // 評価・コメント生成ロジック
+      // ==========================================
+      function buildMutationBiasComment(stats, effectiveKeys, effectiveAvg, options = {}) {
+        const isHarsh = Boolean(options && options.isHarsh);
+        const highs = [];
+        const lows = [];
+        effectiveKeys.forEach(k => {
+          const diff = stats[k] - effectiveAvg;
+          if (diff >= 15) highs.push(`${STAT_LABELS[k]}（${stats[k]}）`);
+          else if (diff <= -15) lows.push(`${STAT_LABELS[k]}（${stats[k]}）`);
+        });
+        const parts = [];
+        if (highs.length > 0) {
+          parts.push(
+            isHarsh
+              ? `ただし${highs.join('・')}だけは平均を大きく上回る数値を記録しています。`
+              : `なかでも${highs.join('・')}が平均を大きく上回る突出した出来です。`
+          );
+        }
+        if (lows.length > 0) {
+          parts.push(
+            isHarsh
+              ? `さらに${lows.join('・')}は大きく落ち込んでおり、全体の足を引っ張っています。`
+              : `一方で${lows.join('・')}は平均よりかなり低く、伸びしろとして際立っています。`
+          );
+        }
+        return parts.length > 0 ? ' ' + parts.join('') : '';
+      }
+
+      function evaluateSpecialMutation(fruit) {
+        const isMelon = fruit.speciesTrait === 'melon';
+        const flavorKey = fruit.flavorTrait && FLAVOR_INFO[fruit.flavorTrait] ? fruit.flavorTrait : null;
+        const shapeKey = (fruit.shapeTrait === 'star' || fruit.shapeTrait === 'square') ? fruit.shapeTrait : null;
+        const colorKey = fruit.colorTrait === 'rainbow' ? 'rainbow' : null;
+
+        if (!isMelon && !flavorKey && !shapeKey && !colorKey) return null;
+
+        const excludeKeys = [];
+        if (flavorKey) excludeKeys.push('sweetness');
+        if (shapeKey) excludeKeys.push('shape');
+        if (colorKey) excludeKeys.push('color');
+
+        const effectiveKeys = getEffectiveStatKeys(excludeKeys);
+        const effectiveAvg = Math.round(
+          effectiveKeys.reduce((sum, k) => sum + (fruit.stats[k] || 0), 0) / Math.max(1, effectiveKeys.length)
+        );
+        const tier = getMutationTier(effectiveAvg);
+
+        let info = null;
+        if (isMelon) {
+          info = SPECIAL_MUTATION_INFO.melon;
+        } else if (flavorKey) {
+          info = FLAVOR_INFO[flavorKey];
+        } else if (shapeKey) {
+          info = SPECIAL_MUTATION_INFO[shapeKey];
+        } else if (colorKey) {
+          info = SPECIAL_MUTATION_INFO.rainbow;
+        }
+
+        const baseComment = info.comments[tier];
+        const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg, { isHarsh: tier === 'B' });
+
+        return {
+          rank: `特別ブランド (${tier}${info.emoji})`,
+          title: info.title,
+          comment: baseComment + bias
+        };
+      }
+
+      function buildBiasComment(stats, avg, options = {}) {
+        const isHarsh = Boolean(options && options.isHarsh);
+        const highs = [];
+        const lows = [];
+        STAT_KEYS.forEach(k => {
+          const val = stats[k] || 0;
+          if (val === 0) return;
+          const diff = val - avg;
+          if (diff >= 15) highs.push(`${STAT_LABELS[k]}（${val}）`);
+          else if (diff <= -15) lows.push(`${STAT_LABELS[k]}（${val}）`);
+        });
+        const parts = [];
+        if (highs.length > 0) {
+          parts.push(
+            isHarsh
+              ? `ただし${highs.join('・')}だけは平均を大きく上回る数値を記録しています。`
+              : `なかでも${highs.join('・')}が平均を大きく上回る突出した出来です。`
+          );
+        }
+        if (lows.length > 0) {
+          parts.push(
+            isHarsh
+              ? `さらに${lows.join('・')}は大きく落ち込んでおり、全体の足を引っ張っています。`
+              : `一方で${lows.join('・')}は平均よりかなり低く、伸びしろとして際立っています。`
+          );
+        }
+        return parts.length > 0 ? ' ' + parts.join('') : '';
+      }
+
+      function buildZeroStatComment(fruit) {
+        const msgs = [];
+        STAT_KEYS.forEach(k => {
+          if ((fruit.stats[k] || 0) === 0 && ZERO_STAT_COMMENTS[k]) {
+            msgs.push(ZERO_STAT_COMMENTS[k]);
+          }
+        });
+        return msgs.length > 0 ? ' ' + msgs.join(' ') : '';
+      }
+
+      function evaluateFruit(fruit) {
+        // 第1優先：毒あり（命に関わるためタネ0や超突然変異よりも最優先）
+        if (fruit.poisonLevel && fruit.poisonLevel > 0) {
+          const lv = clamp(fruit.poisonLevel, 1, 4);
+          const poisonTable = {
+            1: {
+              title: '危険なスイカ（弱毒）',
+              comment: '見た目は普通の美味しいスイカでしたが、ひと口食べた人から「舌のしびれを訴える人が続出」し、即座に回収騒ぎとなりました…。'
+            },
+            2: {
+              title: '猛毒スイカ（中度）',
+              comment: '市場に出回った直後に重篤な症状が報告され、社会問題に発展しました。絶対に食べてはいけません。'
+            },
+            3: {
+              title: '致死性スイカ（強度）',
+              comment: '死亡件数14件。国際的な警戒レベルが引き上げられ、この品種の栽培は永久に禁止されました。'
+            },
+            4: {
+              title: '終末レベルの毒スイカ（極度）',
+              comment: '一口で生態系を揺るがすほどの劇毒が検出され、立入禁止区域に指定されました。'
+            }
+          };
+          const info = poisonTable[lv];
+          const zeroNote = fruit.seedCount === 0
+            ? '（なお、奇跡のタネ0を達成していましたが、毒の前ではすべてが吹き飛びました…）'
+            : '';
+          return {
+            rank: '最低評価 (F)',
+            title: info.title,
+            comment: `${info.comment}${zeroNote}`
+          };
+        }
+
+        // 第2優先：タネ0達成
+        if (fruit.seedCount === 0) {
+          const excludeKeys = ['seedless'];
+          if (fruit.flavorTrait && FLAVOR_INFO[fruit.flavorTrait]) excludeKeys.push('sweetness');
+          if (fruit.shapeTrait === 'star' || fruit.shapeTrait === 'square') excludeKeys.push('shape');
+          if (fruit.colorTrait === 'rainbow') excludeKeys.push('color');
+
+          const effectiveKeys = getEffectiveStatKeys(excludeKeys);
+          const effectiveAvg = Math.round(
+            effectiveKeys.reduce((sum, k) => sum + (fruit.stats[k] || 0), 0) / Math.max(1, effectiveKeys.length)
+          );
+
+          if (effectiveAvg >= 80) {
+            const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg);
+            return {
+              rank: '人類の悲願・極 (EX+✨)',
+              title: '神話級の完全無欠スイカ',
+              comment: `幾多の世代と研究者の執念が、ついに奇跡の頂点へ到達しました！一粒のタネもない歴史的偉業に加え、残る有効ステータスの平均も${effectiveAvg}という異次元の最高峰で完璧に調和。人類が夏のたびにタネを吐き出し続けた歴史を終わらせ、神話として永遠に語り継がれる完全無欠の一玉です！${bias}`
+            };
+          }
+          if (effectiveAvg >= 60) {
+            const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg);
+            return {
+              rank: '人類の悲願達成 (EX✨)',
+              title: '伝説の完全無種子スイカ',
+              comment: `ついに一粒のタネもない完全なるスイカが誕生しました！有効ステータス平均も${effectiveAvg}と申し分ない品質を誇り、人類の長年の悲願を王道の絶品スタイルで見事に達成。教科書に刻まれるべき、堂々たる世紀の大発明です！${bias}`
+            };
+          }
+          if (effectiveAvg >= 40) {
+            const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg);
+            return {
+              rank: '惜しい悲願達成 (EX-✨)',
+              title: '荒削りな完全無種子スイカ',
+              comment: `タネを完全に消し去った歴史的快挙は文句なしの偉業です！ただ、残る有効ステータスの平均は${effectiveAvg}とやや荒削りな仕上がり。世界中の研究者と人類が歓喜の涙を流しつつも、ひと口食べて少しだけ首を傾げる結果となりました。${bias}`
+            };
+          }
+          const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg, { isHarsh: true });
+          return {
+            rank: '迷走した悲願 (EX?✨)',
+            title: '代償が大きすぎた無種子スイカ',
+            comment: `確かに念願のタネ0は達成しましたが、引き換えに基礎品質（有効平均${effectiveAvg}）がボロボロになってしまいました…。長年の悲願が叶ったはずなのに、人類が「いや、そういうことじゃない…」と複雑な表情を浮かべる問題作です。${bias}`
+          };
+        }
+
+        // 第3優先：超突然変異種
+        const special = evaluateSpecialMutation(fruit);
+        if (special) return special;
+
+        // 第4優先：通常ランク（S〜E）
+        const avg = Math.round(STAT_KEYS.reduce((s, k) => s + (fruit.stats[k] || 0), 0) / STAT_KEYS.length);
+        const zeroComment = buildZeroStatComment(fruit);
+
+        if (avg >= 88) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク S',
+            title: '伝説の極上スイカ',
+            comment: `形・甘さ・色味・耐病性・タネの少なさのすべてが高水準で奇跡のバランス！後世に語り継がれる最高傑作です。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 80) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク A+',
+            title: '超特秀ギフトスイカ',
+            comment: `高級フルーツ専門店に並ぶレベルの圧巻の出来栄え！贈答用として飛ぶように売れる一玉です。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 72) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク A',
+            title: '特秀ブランドスイカ',
+            comment: `市場でもトップクラスの高値がつく素晴らしい出来栄えです。多くの食卓を笑顔にする名品となりました。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 64) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク B+',
+            title: '人気の直売所スイカ',
+            comment: `しっかりとした品質と個性が感じられ、リピーターが絶えない評判のスイカに育ちました。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 56) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク B',
+            title: 'おいしい定番スイカ',
+            comment: `安定感のある仕上がりで、夏の食卓にぴったりの親しみやすいスイカになりました。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 46) {
+          const bias = buildBiasComment(fruit.stats, avg);
+          return {
+            rank: 'ランク C',
+            title: 'ふつうのスイカ',
+            comment: `良くも悪くも平均的で、あと一歩の決め手に欠ける仕上がりです。次の品種改良に期待しましょう。${bias}${zeroComment}`
+          };
+        }
+        if (avg >= 35) {
+          const bias = buildBiasComment(fruit.stats, avg, { isHarsh: true });
+          return {
+            rank: 'ランク D',
+            title: '残念なスイカ',
+            comment: `正直なところ、市場に出すにはかなり厳しい出来栄えです。食べた人の表情が曇ってしまうかもしれません。${bias}${zeroComment}`
+          };
+        }
+        const bias = buildBiasComment(fruit.stats, avg, { isHarsh: true });
+        return {
+          rank: 'ランク E',
+          title: '廃棄処分のスイカ',
+          comment: `出荷不可どころか廃棄処分の烙印を押されました…。正直、10世代も費やしてなぜここまで劣化したのか理解に苦しみます。畑の土に謝ってください。${bias}${zeroComment}`
+        };
+      }
+
+      // ==========================================
+      // ゲーム開始（初期化）
+      // ==========================================
+      function startNewGame() {
+        clearGrowthTimers();
+        closeDetailModal();
+        preparedSharePayload = null;
+        state = createInitialState();
+        state.seedPool = generateInitialSeeds();
+        state.phase = 'select_seeds';
+        renderSeedSelectScreen();
+        showScreen('screen-select');
+      }
+
+      // ==========================================
+      // タネ選択画面
+      // ==========================================
+      function renderSeedSelectScreen() {
+        document.getElementById('select-gen-num').textContent = String(state.generation);
+        const maxSelect = Math.min(MAX_PLOTS, state.seedPool.length);
+        document.getElementById('select-max').textContent = String(maxSelect);
+        document.getElementById('select-count').textContent = String(state.selectedSeedIds.length);
+
+        const autoBtn = document.getElementById('btn-auto-seeds');
+        if (autoBtn) {
+          autoBtn.textContent = state.selectedSeedIds.length > 0 ? 'あとはおまかせ' : 'おまかせ';
+        }
+
+        const startBtn = document.getElementById('btn-start-farm');
+        if (startBtn) {
+          startBtn.disabled = state.selectedSeedIds.length === 0;
+        }
+
+        const sortKey = state.seedSortKey || 'default';
+        document.querySelectorAll('.seed-sort-btn').forEach(btn => {
+          const isActive = btn.dataset.sort === sortKey;
+          btn.className = isActive
+            ? 'seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition bg-[#2E7D32] text-white border-[#1B5E20] shadow-sm'
+            : 'seed-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 transition bg-[#FFF9F0] text-[#5D4037] border-[#FFCC80] hover:bg-[#FFE0B2]';
+        });
+
+        const grid = document.getElementById('seed-grid');
+        grid.innerHTML = '';
+
+        const sortedSeeds = getSortedSeeds();
+        sortedSeeds.forEach((seed) => {
+          const originalIdx = state.seedPool.indexOf(seed);
+          const isSelected = state.selectedSeedIds.includes(seed.id);
+          const avg = getSeedAverage(seed);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `btn-farm relative flex flex-col items-center p-2.5 sm:p-3 rounded-2xl border-2 text-center transition ${
+            isSelected
+              ? 'bg-[#E8F5E9] border-[#2E7D32] ring-2 ring-[#81C784]'
+              : 'bg-[#FFF3E0] border-[#FFCC80] hover:bg-[#FFE0B2]/60'
+          }`;
+
+          card.addEventListener('click', () => openSeedDetailModal(seed.id));
+
+          const checkBadge = isSelected
+            ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#2E7D32] text-white text-[11px] font-extrabold flex items-center justify-center">✓</span>'
+            : '';
+
+          let sortHighlightHtml = '';
+          if (STAT_KEYS.includes(sortKey)) {
+            sortHighlightHtml = `
+              <span class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background-color:${STAT_COLORS[sortKey]};">
+                ${STAT_LABELS[sortKey]} ${seed.stats[sortKey]}
+              </span>
+            `;
+          } else if (sortKey === 'avg') {
+            sortHighlightHtml = `
+              <span class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white bg-[#2E7D32]">
+                平均 ${avg}
+              </span>
+            `;
+          }
+
+          let originHtml = '';
+          if (seed.parentFruit) {
+            originHtml = `
+              <div class="mt-1.5 flex items-center gap-1 bg-[#FFF9F0] border border-[#FFCC80] rounded-full px-1.5 py-0.5">
+                ${createWatermelonSVG(seed.parentFruit, 20)}
+                <span class="text-[10px] font-extrabold text-[#5D4037]">畝#${seed.parentFruit.sourcePlotNum}由来</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            ${checkBadge}
+            ${createSeedSVG(34)}
+            <span class="text-xs font-extrabold text-[#3E2723] mt-1">タネ #${originalIdx + 1}</span>
+            ${sortHighlightHtml || `<span class="text-[11px] font-bold text-[#6D4C41]">平均 ${avg}</span>`}
+            ${originHtml}
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function autoSelectRemainingSeeds() {
+        const maxSelect = Math.min(MAX_PLOTS, state.seedPool.length);
+        const remaining = state.seedPool
+          .map(s => s.id)
+          .filter(id => !state.selectedSeedIds.includes(id));
+
+        for (let i = remaining.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+        }
+
+        const needed = Math.max(0, maxSelect - state.selectedSeedIds.length);
+        state.selectedSeedIds = [...state.selectedSeedIds, ...remaining.slice(0, needed)];
+        renderSeedSelectScreen();
+
+        const startFarmBtn = document.getElementById('btn-start-farm');
+        if (startFarmBtn) {
+          setTimeout(() => {
+            startFarmBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 50);
+        }
+      }
+
+      function clearSelectedSeeds() {
+        state.selectedSeedIds = [];
+        renderSeedSelectScreen();
+      }
+
+      // ==========================================
+      // 詳細モーダル（タネ・花・スイカ 共用）
+      // ==========================================
+      function renderModalStatsBars(stats) {
+        const container = document.getElementById('modal-stats-bars');
+        container.innerHTML = STAT_KEYS.map(k => `
+          <div>
+            <div class="flex justify-between text-xs font-extrabold text-[#3E2723] mb-0.5">
+              <span>${STAT_LABELS[k]}</span>
+              <span>${stats[k]}</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#FFF3E0] rounded-full overflow-hidden border border-[#FFCC80]/60">
+              <div class="h-full rounded-full" style="width:${clamp(stats[k], 0, 100)}%; background-color:${STAT_COLORS[k]};"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openSeedDetailModal(seedId) {
+        const seed = state.seedPool.find(s => s.id === seedId);
+        if (!seed) return;
+
+        const sortedSeeds = getSortedSeeds();
+        const sortedPos = sortedSeeds.findIndex(s => s.id === seedId);
+        const originalIdx = state.seedPool.indexOf(seed);
+        const isSelected = state.selectedSeedIds.includes(seedId);
+
+        modalContext = { mode: 'seed', id: seedId };
+
+        const zeroBadge = document.getElementById('modal-zero-seed-badge');
+        if (zeroBadge) zeroBadge.classList.add('hidden');
+
+        document.getElementById('modal-title').textContent = `タネ #${originalIdx + 1} のステータス`;
+        document.getElementById('modal-subtitle').textContent = `第${seed.generation}世代｜平均 ${getSeedAverage(seed)}`;
+
+        const seedNav = document.getElementById('modal-seed-nav');
+        if (seedNav) {
+          seedNav.classList.remove('hidden');
+          document.getElementById('modal-seed-pos').textContent = `${sortedPos + 1} / ${sortedSeeds.length}`;
+          document.getElementById('btn-modal-prev').disabled = sortedPos <= 0;
+          document.getElementById('btn-modal-next').disabled = sortedPos >= sortedSeeds.length - 1;
+        }
+
+        const parentBox = document.getElementById('modal-parent-box');
+        if (seed.parentFruit) {
+          parentBox.classList.remove('hidden');
+          document.getElementById('modal-parent-svg').innerHTML = createWatermelonSVG(seed.parentFruit, 56);
+          document.getElementById('modal-parent-title').textContent = `親の実：畝#${seed.parentFruit.sourcePlotNum}由来`;
+          document.getElementById('modal-parent-cross').textContent = `交配：${seed.parentFruit.crossLabel}`;
+          document.getElementById('modal-parent-stats').textContent =
+            STAT_KEYS.map(k => `${STAT_LABELS[k]} ${seed.parentFruit.stats[k]}`).join(' / ');
+        } else {
+          parentBox.classList.add('hidden');
+        }
+
+        const partnersBox = document.getElementById('modal-plot-partners-box');
+        if (partnersBox) partnersBox.classList.add('hidden');
+
+        document.getElementById('modal-radar-chart').innerHTML = createRadarChartSVG(seed.stats, 300);
+        renderModalStatsBars(seed.stats);
+
+        const primaryBtn = document.getElementById('btn-modal-primary');
+        primaryBtn.className = isSelected
+          ? 'btn-farm flex-1 py-3 bg-[#E53935] hover:bg-[#D32F2F] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#B71C1C]'
+          : 'btn-farm flex-1 py-3 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#1B5E20]';
+        primaryBtn.textContent = isSelected ? '選択を解除する' : 'このタネを選ぶ';
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function openPlotDetailModal(plotIndex) {
+        const plot = state.plots.find(p => p.index === plotIndex);
+        if (!plot || plot.status !== 'bloomed') return;
+
+        const bloomedPlots = state.plots.filter(p => p.status === 'bloomed');
+        const bloomedPos = bloomedPlots.findIndex(p => p.index === plotIndex);
+
+        modalContext = { mode: 'plot', id: plotIndex };
+        const hasSelf = plot.partners.includes('self');
+
+        const zeroBadge = document.getElementById('modal-zero-seed-badge');
+        if (zeroBadge) zeroBadge.classList.add('hidden');
+
+        const seedNav = document.getElementById('modal-seed-nav');
+        if (seedNav) {
+          seedNav.classList.remove('hidden');
+          document.getElementById('modal-seed-pos').textContent = `${bloomedPos + 1} / ${bloomedPlots.length}`;
+          document.getElementById('btn-modal-prev').disabled = bloomedPos <= 0;
+          document.getElementById('btn-modal-next').disabled = bloomedPos >= bloomedPlots.length - 1;
+        }
+
+        document.getElementById('modal-title').textContent = `畝#${plotIndex + 1} の花ステータス`;
+        document.getElementById('modal-subtitle').textContent = hasSelf ? '現在：自家受粉を設定中' : 'この花で自家受粉することもできます';
+
+        const parentBox = document.getElementById('modal-parent-box');
+        if (plot.seed && plot.seed.parentFruit) {
+          const pf = plot.seed.parentFruit;
+          parentBox.classList.remove('hidden');
+          document.getElementById('modal-parent-svg').innerHTML = createWatermelonSVG(pf, 56);
+          document.getElementById('modal-parent-title').textContent = `親の実：畝#${pf.sourcePlotNum}由来`;
+          document.getElementById('modal-parent-cross').textContent = `交配：${pf.crossLabel}`;
+          document.getElementById('modal-parent-stats').textContent =
+            STAT_KEYS.map(k => `${STAT_LABELS[k]} ${pf.stats[k]}`).join(' / ');
+        } else {
+          parentBox.classList.add('hidden');
+        }
+
+        document.getElementById('modal-radar-chart').innerHTML = createRadarChartSVG(plot.seed.stats, 300);
+        renderModalStatsBars(plot.seed.stats);
+
+        const partnersBox = document.getElementById('modal-plot-partners-box');
+        const partnersList = document.getElementById('modal-plot-partners-list');
+        if (partnersBox && partnersList) {
+          const otherPartners = plot.partners.filter(p => p !== 'self');
+          if (otherPartners.length > 0) {
+            partnersBox.classList.remove('hidden');
+            partnersList.innerHTML = '';
+            otherPartners.forEach(partnerIdx => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn-farm px-3 py-1.5 bg-[#FFF9F0] hover:bg-[#FFEBEE] text-[#C62828] text-xs font-extrabold rounded-xl border-2 border-[#EF9A9A]';
+              btn.textContent = `#${partnerIdx + 1}との交配を解除`;
+              btn.addEventListener('click', () => {
+                togglePairBetween(plot.index, partnerIdx);
+                renderFarmPlots();
+                openPlotDetailModal(plot.index);
+              });
+              partnersList.appendChild(btn);
+            });
+          } else {
+            partnersBox.classList.add('hidden');
+            partnersList.innerHTML = '';
+          }
+        }
+
+        const primaryBtn = document.getElementById('btn-modal-primary');
+        primaryBtn.className = hasSelf
+          ? 'btn-farm flex-1 py-3 bg-[#E53935] hover:bg-[#D32F2F] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#B71C1C]'
+          : 'btn-farm flex-1 py-3 bg-[#FB8C00] hover:bg-[#F57C00] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#E65100]';
+        primaryBtn.textContent = hasSelf ? '自家受粉を解除する' : '自家受粉する';
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function openFruitDetailModal(fruitId) {
+        const fruitIdx = state.harvestedFruits.findIndex(f => f.id === fruitId);
+        if (fruitIdx < 0) return;
+        const fruit = state.harvestedFruits[fruitIdx];
+        const avg = Math.round(STAT_KEYS.reduce((s, k) => s + (fruit.stats[k] || 0), 0) / STAT_KEYS.length);
+        const isSelected = state.selectedFinalFruitId === fruit.id;
+        const isZeroSeed = fruit.seedCount === 0;
+
+        modalContext = { mode: 'fruit', id: fruit.id };
+
+        const zeroBadge = document.getElementById('modal-zero-seed-badge');
+        if (zeroBadge) zeroBadge.classList.toggle('hidden', !isZeroSeed);
+
+        const seedNav = document.getElementById('modal-seed-nav');
+        if (seedNav) {
+          seedNav.classList.remove('hidden');
+          document.getElementById('modal-seed-pos').textContent = `${fruitIdx + 1} / ${state.harvestedFruits.length}`;
+          document.getElementById('btn-modal-prev').disabled = fruitIdx <= 0;
+          document.getElementById('btn-modal-next').disabled = fruitIdx >= state.harvestedFruits.length - 1;
+        }
+
+        document.getElementById('modal-title').textContent = `スイカ #${fruitIdx + 1} のステータス`;
+        document.getElementById('modal-subtitle').textContent = `平均 ${avg} ／ タネ：${fruit.seedCount}粒`;
+
+        const parentBox = document.getElementById('modal-parent-box');
+        if (parentBox) {
+          parentBox.classList.remove('hidden');
+          document.getElementById('modal-parent-svg').innerHTML = createWatermelonSVG(fruit, 56);
+          document.getElementById('modal-parent-title').textContent = `畝#${fruit.sourcePlotNum} で収穫（タネ：${fruit.seedCount}粒）`;
+          document.getElementById('modal-parent-cross').textContent = `交配：${fruit.crossLabel || '自家受粉'}`;
+          document.getElementById('modal-parent-stats').textContent =
+            STAT_KEYS.map(k => `${STAT_LABELS[k]} ${fruit.stats[k]}`).join(' / ');
+        }
+
+        const partnersBox = document.getElementById('modal-plot-partners-box');
+        if (partnersBox) partnersBox.classList.add('hidden');
+
+        document.getElementById('modal-radar-chart').innerHTML = createRadarChartSVG(fruit.stats, 300);
+        renderModalStatsBars(fruit.stats);
+
+        const primaryBtn = document.getElementById('btn-modal-primary');
+        primaryBtn.className = isSelected
+          ? 'btn-farm flex-1 py-3 bg-[#E53935] hover:bg-[#D32F2F] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#B71C1C]'
+          : 'btn-farm flex-1 py-3 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-extrabold rounded-xl border-b-4 border-[#1B5E20]';
+        primaryBtn.textContent = isSelected ? '選択中（解除する）' : 'このスイカを選ぶ';
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function navigateDetailModal(delta) {
+        if (modalContext.mode === 'seed') {
+          const sortedSeeds = getSortedSeeds();
+          const currentPos = sortedSeeds.findIndex(s => s.id === modalContext.id);
+          if (currentPos < 0) return;
+          const nextPos = currentPos + delta;
+          if (nextPos < 0 || nextPos >= sortedSeeds.length) return;
+          openSeedDetailModal(sortedSeeds[nextPos].id);
+        } else if (modalContext.mode === 'plot') {
+          const bloomedPlots = state.plots.filter(p => p.status === 'bloomed');
+          const currentPos = bloomedPlots.findIndex(p => p.index === modalContext.id);
+          if (currentPos < 0) return;
+          const nextPos = currentPos + delta;
+          if (nextPos < 0 || nextPos >= bloomedPlots.length) return;
+          openPlotDetailModal(bloomedPlots[nextPos].index);
+        } else if (modalContext.mode === 'fruit') {
+          const currentPos = state.harvestedFruits.findIndex(f => f.id === modalContext.id);
+          if (currentPos < 0) return;
+          const nextPos = currentPos + delta;
+          if (nextPos < 0 || nextPos >= state.harvestedFruits.length) return;
+          openFruitDetailModal(state.harvestedFruits[nextPos].id);
+        }
+      }
+
+      function handleModalPrimaryAction() {
+        if (modalContext.mode === 'seed') {
+          const seedId = modalContext.id;
+          const idx = state.selectedSeedIds.indexOf(seedId);
+          if (idx >= 0) {
+            state.selectedSeedIds.splice(idx, 1);
+            showToast('タネの選択を解除しました。');
+          } else {
+            const maxSelect = Math.min(MAX_PLOTS, state.seedPool.length);
+            if (state.selectedSeedIds.length >= maxSelect) {
+              showToast(`最大${maxSelect}粒までしか選べません。`);
+              return;
+            }
+            state.selectedSeedIds.push(seedId);
+            showToast(`タネを選択しました（${state.selectedSeedIds.length} / ${maxSelect}）。`);
+          }
+          renderSeedSelectScreen();
+          openSeedDetailModal(seedId);
+        } else if (modalContext.mode === 'plot') {
+          const plot = state.plots.find(p => p.index === modalContext.id);
+          if (plot && plot.status === 'bloomed') {
+            const selfIdx = plot.partners.indexOf('self');
+            if (selfIdx >= 0) {
+              plot.partners.splice(selfIdx, 1);
+              showToast(`畝#${plot.index + 1} の自家受粉を解除しました。`);
+            } else {
+              plot.partners.push('self');
+              showToast(`畝#${plot.index + 1} を自家受粉に設定しました。`);
+            }
+            renderFarmPlots();
+            openPlotDetailModal(plot.index);
+          }
+        } else if (modalContext.mode === 'fruit') {
+          const fruitId = modalContext.id;
+          if (state.selectedFinalFruitId === fruitId) {
+            state.selectedFinalFruitId = null;
+            showToast('スイカの選択を解除しました。');
+          } else {
+            state.selectedFinalFruitId = fruitId;
+            const idx = state.harvestedFruits.findIndex(f => f.id === fruitId);
+            showToast(`スイカ #${idx + 1} を選択しました。`);
+          }
+          renderChooseFinalScreen();
+          openFruitDetailModal(fruitId);
+        }
+      }
+
+      function closeDetailModal() {
+        const el = document.getElementById('detail-modal');
+        if (el) el.classList.add('hidden');
+        modalContext = { mode: null, id: null };
+      }
+
+      // ==========================================
+      // 育成・開花・交配・結実画面
+      // ==========================================
+      function startFarming() {
+        if (state.selectedSeedIds.length === 0) {
+          showToast('タネを1粒以上選んでください。');
+          return;
+        }
+
+        state.plots = Array.from({ length: MAX_PLOTS }, (_, i) => {
+          const seedId = state.selectedSeedIds[i];
+          if (!seedId) {
+            return { index: i, status: 'empty', seed: null, partners: [], fruit: null };
+          }
+          const seed = state.seedPool.find(s => s.id === seedId);
+          return { index: i, status: 'planted', seed, partners: [], fruit: null };
+        });
+
+        state.selectedPlotIndex = null;
+        state.phase = 'growing_flower';
+        state.harvestedFruits = [];
+
+        document.getElementById('farm-gen-num').textContent = String(state.generation);
+        document.getElementById('farm-phase-title').textContent = 'タネを植えました';
+        document.getElementById('farm-phase-desc').textContent = '2秒後に花が咲きます…';
+        document.getElementById('pollination-controls').classList.add('hidden');
+        document.getElementById('harvest-actions').classList.add('hidden');
+        document.getElementById('farm-timer-box').classList.remove('hidden');
+
+        showScreen('screen-farm');
+        renderFarmPlots();
+        runTimer(GROWTH_DURATION_MS, onFlowersBloomed);
+      }
+
+      function runTimer(durationMs, onComplete) {
+        clearGrowthTimers();
+        const bar = document.getElementById('farm-progress-bar');
+        const text = document.getElementById('farm-timer-text');
+        const started = Date.now();
+
+        if (bar) bar.style.width = '0%';
+        if (text) text.textContent = (durationMs / 1000).toFixed(1);
+
+        growthIntervalId = setInterval(() => {
+          const elapsed = Date.now() - started;
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          const rem = Math.max(0, (durationMs - elapsed) / 1000);
+          if (bar) bar.style.width = `${pct}%`;
+          if (text) text.textContent = rem.toFixed(1);
+        }, 50);
+
+        growthTimeoutId = setTimeout(() => {
+          clearGrowthTimers();
+          if (bar) bar.style.width = '100%';
+          if (text) text.textContent = '0.0';
+          onComplete();
+        }, durationMs);
+      }
+
+      function rollWither(resistanceStat) {
+        const prob = Math.max(0.02, ((100 - resistanceStat) / 100) * 0.42);
+        return Math.random() < prob;
+      }
+
+      function onFlowersBloomed() {
+        let aliveCount = 0;
+        state.plots.forEach(plot => {
+          if (plot.status === 'planted') {
+            if (rollWither(plot.seed.stats.resistance)) {
+              plot.status = 'withered';
+            } else {
+              plot.status = 'bloomed';
+              aliveCount++;
+            }
+          }
+        });
+
+        if (aliveCount === 0) {
+          triggerGameOver('花が咲く前に、すべての畝が枯れてしまいました。');
+          return;
+        }
+
+        state.phase = 'pollinating';
+        document.getElementById('farm-timer-box').classList.add('hidden');
+        document.getElementById('farm-phase-title').textContent = '花が咲きました！';
+        document.getElementById('farm-phase-desc').textContent = '交配する花を2つ選ぶか、「ステータス」から自家受粉を設定してください。';
+        document.getElementById('pollination-controls').classList.remove('hidden');
+
+        renderFarmPlots();
+      }
+
+      function hasAnyPollination() {
+        return state.plots.some(p => p.status === 'bloomed' && p.partners.length > 0);
+      }
+
+      function syncPollinationButtons() {
+        const any = hasAnyPollination();
+        const autoBtn = document.getElementById('btn-auto-pair');
+        const doneBtn = document.getElementById('btn-pollinate-done');
+        if (autoBtn) autoBtn.textContent = any ? 'あとはおまかせ' : 'おまかせ';
+        if (doneBtn) doneBtn.disabled = !any;
+      }
+
+      function getPlotStatusLabel(status) {
+        switch (status) {
+          case 'empty': return '空';
+          case 'planted': return '育成';
+          case 'bloomed': return '開花';
+          case 'withered': return '枯死';
+          case 'unpollinated': return '不稔';
+          case 'incompatible': return '異種';
+          case 'fruited': return '結実';
+          default: return '';
+        }
+      }
+
+      function renderFarmPlots() {
+        const grid = document.getElementById('plots-grid');
+        grid.innerHTML = '';
+
+        state.plots.forEach(plot => {
+          const isSelected = state.selectedPlotIndex === plot.index;
+          const card = document.createElement('div');
+          card.className = `soil-plot relative rounded-2xl p-2 sm:p-3.5 min-h-[128px] sm:min-h-[188px] flex flex-col justify-between border-2 transition ${
+            isSelected ? 'border-[#FFD54F] ring-4 ring-[#FFD54F]/60' : 'border-[#3E2723]'
+          }`;
+
+          const statusLabel = getPlotStatusLabel(plot.status);
+          const header = `
+            <div class="flex items-center justify-between text-[10px] sm:text-xs font-extrabold text-[#FFE082] gap-1">
+              <span>#${plot.index + 1}</span>
+              <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-black/35 text-white">${statusLabel}</span>
+            </div>
+          `;
+
+          if (plot.status === 'empty') {
+            card.innerHTML = `${header}<div class="my-auto text-center text-[11px] sm:text-xs font-bold text-[#BCAAA4]">空き</div>`;
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'planted') {
+            card.innerHTML = `${header}<div class="my-auto flex flex-col items-center">${createSeedSVG(34)}<span class="text-[10px] sm:text-xs font-bold text-[#FFF9F0] mt-1">育成中…</span></div>`;
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'withered') {
+            card.innerHTML = `${header}<div class="my-auto flex flex-col items-center"><span class="text-2xl sm:text-3xl">🥀</span><span class="text-[10px] sm:text-xs font-bold text-[#FFCDD2] mt-0.5">枯死</span></div>`;
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'unpollinated') {
+            card.innerHTML = `${header}<div class="my-auto flex flex-col items-center"><span class="text-2xl sm:text-3xl opacity-80">🌼</span><span class="text-[9px] sm:text-xs font-bold text-[#FFE082] mt-0.5">未交配</span></div>`;
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'incompatible') {
+            card.innerHTML = `${header}<div class="my-auto flex flex-col items-center"><span class="text-2xl sm:text-3xl opacity-80">🌼</span><span class="text-[9px] sm:text-xs font-extrabold text-[#FFCC80] mt-0.5">交配不成立</span></div>`;
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'bloomed') {
+            const pairTags = plot.partners.map(p => {
+              if (p === 'self') {
+                return `<span class="inline-block text-[9px] sm:text-[10px] font-extrabold text-[#3E2723] bg-[#FFCC80] rounded-full px-1.5 py-0.5 leading-tight">自家</span>`;
+              }
+              return `<span class="inline-block text-[9px] sm:text-[10px] font-extrabold text-[#3E2723] bg-[#FFE082] rounded-full px-1.5 py-0.5 leading-tight">×#${p + 1}</span>`;
+            });
+            const pairBadge = pairTags.length > 0
+              ? `<div class="flex flex-wrap justify-center gap-1 bg-black/25 rounded-xl p-1">${pairTags.join('')}</div>`
+              : `<div class="text-[9px] sm:text-[11px] font-bold text-[#FFE082]/80 text-center">未設定</div>`;
+
+            card.innerHTML = `
+              ${header}
+              <button type="button" class="plot-flower-btn my-auto flex flex-col items-center justify-center py-0.5 cursor-pointer" title="タップして交配">
+                ${createFlowerSVG(52)}
+              </button>
+              <div class="space-y-1">
+                ${pairBadge}
+                <button type="button" class="plot-status-btn btn-farm w-full py-1 bg-[#FFF9F0] hover:bg-[#FFF3E0] text-[#3E2723] text-[10px] sm:text-xs font-extrabold rounded-lg border border-[#FFCC80]">
+                  ステータス
+                </button>
+              </div>
+            `;
+
+            card.querySelector('.plot-flower-btn').addEventListener('click', () => handleFlowerClick(plot.index));
+            card.querySelector('.plot-status-btn').addEventListener('click', () => openPlotDetailModal(plot.index));
+            grid.appendChild(card);
+            return;
+          }
+
+          if (plot.status === 'fruited' && plot.fruit) {
+            const f = plot.fruit;
+            const avg = Math.round(STAT_KEYS.reduce((s, k) => s + (f.stats[k] || 0), 0) / STAT_KEYS.length);
+
+            const seedTagClass = f.seedCount === 0
+              ? 'px-1.5 py-0.5 rounded bg-[#FFD54F] text-[#3E2723] text-[9px] sm:text-[10px] font-extrabold border border-[#F57F17]'
+              : 'px-1.5 py-0.5 rounded bg-[#FFF9F0]/95 text-[#3E2723] text-[9px] sm:text-[10px] font-extrabold';
+
+            // 結実時は毒バッジ・メロンバッジともに非表示（タネ数バッジのみ表示）
+            card.innerHTML = `
+              ${header}
+              <div class="my-auto flex flex-col items-center">
+                ${createWatermelonSVG(f, 58)}
+                <div class="mt-1 flex items-center gap-1 flex-wrap justify-center">
+                  <span class="${seedTagClass}">タネ${f.seedCount}</span>
+                </div>
+              </div>
+              <div class="text-[9px] sm:text-[11px] font-extrabold text-[#FFF9F0] text-center bg-black/30 rounded-lg py-0.5">
+                平均 ${avg}
+              </div>
+            `;
+            grid.appendChild(card);
+          }
+        });
+
+        if (state.phase === 'pollinating') {
+          syncPollinationButtons();
+        }
+      }
+
+      function togglePairBetween(idxA, idxB) {
+        if (idxA === idxB) return;
+        const plotA = state.plots[idxA];
+        const plotB = state.plots[idxB];
+        if (!plotA || !plotB || plotA.status !== 'bloomed' || plotB.status !== 'bloomed') return;
+
+        const hasA = plotA.partners.includes(idxB);
+        const hasB = plotB.partners.includes(idxA);
+
+        if (hasA || hasB) {
+          plotA.partners = plotA.partners.filter(p => p !== idxB);
+          plotB.partners = plotB.partners.filter(p => p !== idxA);
+          showToast(`#${idxA + 1} と #${idxB + 1} の交配を解除しました。`);
+        } else {
+          plotA.partners.push(idxB);
+          plotB.partners.push(idxA);
+          showToast(`#${idxA + 1} と #${idxB + 1} を交配しました！`);
+        }
+      }
+
+      function handleFlowerClick(plotIndex) {
+        if (state.phase !== 'pollinating') return;
+        const plot = state.plots[plotIndex];
+        if (!plot || plot.status !== 'bloomed') return;
+
+        if (state.selectedPlotIndex === null) {
+          state.selectedPlotIndex = plotIndex;
+          document.getElementById('pollination-guide').textContent =
+            `#${plotIndex + 1} を選択中。交配するもう1つの花をタップしてください。`;
+          renderFarmPlots();
+          return;
+        }
+
+        if (state.selectedPlotIndex === plotIndex) {
+          state.selectedPlotIndex = null;
+          document.getElementById('pollination-guide').textContent =
+            '花を2つタップして交配できます。自家受粉は「ステータス」から行えます。';
+          renderFarmPlots();
+          return;
+        }
+
+        togglePairBetween(state.selectedPlotIndex, plotIndex);
+        state.selectedPlotIndex = null;
+        document.getElementById('pollination-guide').textContent =
+          '花を2つタップして交配できます。自家受粉は「ステータス」から行えます。';
+        renderFarmPlots();
+      }
+
+      function autoPairRemainingFlowers() {
+        const bloomed = state.plots.filter(p => p.status === 'bloomed');
+        const unpaired = bloomed.filter(p => p.partners.length === 0);
+        if (unpaired.length === 0) {
+          showToast('すでにすべての花に交配が設定されています。');
+          return;
+        }
+
+        const shuffled = [...unpaired];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        for (let i = 0; i < shuffled.length; i += 2) {
+          const a = shuffled[i];
+          const b = shuffled[i + 1];
+          if (b) {
+            togglePairBetween(a.index, b.index);
+          } else {
+            const partnerPool = bloomed.filter(x => x.index !== a.index);
+            if (partnerPool.length > 0) {
+              const target = partnerPool[randInt(0, partnerPool.length - 1)];
+              togglePairBetween(a.index, target.index);
+            } else {
+              a.partners.push('self');
+            }
+          }
+        }
+
+        state.selectedPlotIndex = null;
+        renderFarmPlots();
+        showToast('残りの花を交配しました！');
+      }
+
+      function resetAllPairs() {
+        state.plots.forEach(p => {
+          if (p.status === 'bloomed') p.partners = [];
+        });
+        state.selectedPlotIndex = null;
+        renderFarmPlots();
+        showToast('交配設定をリセットしました。');
+      }
+
+      function completePollination() {
+        if (!hasAnyPollination()) {
+          showToast('少なくとも1つの花に交配を設定してください。');
+          return;
+        }
+
+        state.selectedPlotIndex = null;
+        state.phase = 'growing_fruit';
+        document.getElementById('pollination-controls').classList.add('hidden');
+        document.getElementById('farm-phase-title').textContent = '受粉が完了しました';
+        document.getElementById('farm-phase-desc').textContent = '2秒後に実がなります…';
+        document.getElementById('farm-timer-box').classList.remove('hidden');
+
+        runTimer(GROWTH_DURATION_MS, onFruitsReady);
+      }
+
+      function onFruitsReady() {
+        const fruits = [];
+        state.plots.forEach(plot => {
+          if (plot.status !== 'bloomed') return;
+          if (!plot.partners || plot.partners.length === 0) {
+            plot.status = 'unpollinated';
+            return;
+          }
+          const fruit = createFruitFromPlot(plot, state.plots);
+          if (!fruit) {
+            plot.status = 'incompatible';
+            return;
+          }
+          plot.status = 'fruited';
+          plot.fruit = fruit;
+          fruits.push(fruit);
+        });
+
+        state.harvestedFruits = fruits;
+        state.phase = 'harvested';
+        document.getElementById('farm-timer-box').classList.add('hidden');
+        document.getElementById('farm-phase-title').textContent = 'スイカが実りました！';
+        document.getElementById('farm-phase-desc').textContent = `収穫数：${fruits.length}玉。次の世代へ進みます。`;
+
+        renderFarmPlots();
+
+        const nextBtn = document.getElementById('btn-next-gen');
+        const zeroSeedFruit = fruits.find(f => f.seedCount === 0);
+        if (zeroSeedFruit) {
+          state.zeroSeedAchievedGen = state.generation;
+          state.endingReason = `第${state.generation}世代でタネ0を達成！`;
+          nextBtn.textContent = 'リザルトへ進む';
+        } else if (state.generation >= MAX_GENERATIONS) {
+          state.endingReason = '第10世代 到達！';
+          nextBtn.textContent = '最終リザルトへ進む';
+        } else {
+          nextBtn.textContent = '次世代のタネを選ぶ';
+        }
+
+        document.getElementById('harvest-actions').classList.remove('hidden');
+      }
+
+      function proceedAfterHarvest() {
+        const zeroSeedFruit = state.harvestedFruits.find(f => f.seedCount === 0);
+        if (zeroSeedFruit || state.generation >= MAX_GENERATIONS) {
+          openChooseFinalScreen();
+          return;
+        }
+
+        const nextSeeds = [];
+        state.harvestedFruits.forEach(fruit => {
+          nextSeeds.push(...createSeedsFromFruit(fruit));
+        });
+
+        if (nextSeeds.length === 0) {
+          state.endingReason = `第${state.generation}世代でタネがなくなりました！`;
+          openChooseFinalScreen();
+          return;
+        }
+
+        state.generation += 1;
+        state.seedPool = nextSeeds;
+        state.selectedSeedIds = [];
+        state.seedSortKey = 'default';
+        renderSeedSelectScreen();
+        showScreen('screen-select');
+      }
+
+      // ==========================================
+      // リザルト選択・最終リザルト・共有画像生成
+      // ==========================================
+      function openChooseFinalScreen() {
+        if (!state.harvestedFruits || state.harvestedFruits.length === 0) {
+          triggerGameOver('収穫できたスイカがありませんでした。');
+          return;
+        }
+
+        const zeroFruit = state.harvestedFruits.find(f => f.seedCount === 0);
+        state.selectedFinalFruitId = zeroFruit ? zeroFruit.id : state.harvestedFruits[0].id;
+        document.getElementById('ending-reason-badge').textContent = state.endingReason || `第${state.generation}世代 終了`;
+        renderChooseFinalScreen();
+        showScreen('screen-choose-final');
+      }
+
+      function renderChooseFinalScreen() {
+        const grid = document.getElementById('final-fruit-grid');
+        grid.innerHTML = '';
+
+        state.harvestedFruits.forEach((fruit, idx) => {
+          const isSelected = state.selectedFinalFruitId === fruit.id;
+          const isZeroSeed = fruit.seedCount === 0;
+          const avg = Math.round(STAT_KEYS.reduce((s, k) => s + (fruit.stats[k] || 0), 0) / STAT_KEYS.length);
+
+          let cardStyle = '';
+          if (isZeroSeed) {
+            cardStyle = isSelected
+              ? 'bg-gradient-to-b from-[#FFF8E1] to-[#FFECB3] border-[#F57F17] ring-4 ring-[#FFB300]/70 shadow-lg'
+              : 'bg-gradient-to-b from-[#FFFDE7] to-[#FFF3E0] border-[#FFB300] ring-2 ring-[#FFE082] hover:from-[#FFF8E1]';
+          } else {
+            cardStyle = isSelected
+              ? 'bg-[#E8F5E9] border-[#2E7D32] ring-2 ring-[#81C784]'
+              : 'bg-[#FFF3E0] border-[#FFCC80] hover:bg-[#FFE0B2]/60';
+          }
+
+          const card = document.createElement('div');
+          card.className = `relative flex flex-col items-center p-3 sm:p-4 rounded-2xl border-2 transition cursor-pointer ${cardStyle}`;
+
+          card.addEventListener('click', () => {
+            state.selectedFinalFruitId = fruit.id;
+            renderChooseFinalScreen();
+          });
+
+          const selectedBadge = isSelected
+            ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#2E7D32] text-white text-[10px] font-extrabold shadow-sm">選択中</span>'
+            : '';
+
+          const zeroSeedBadge = isZeroSeed
+            ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FFB300] to-[#FFD54F] text-[#3E2723] text-[10px] font-extrabold border border-[#F57F17] shadow-sm">✨ タネ0達成！</span>'
+            : '';
+
+          const seedLabelClass = isZeroSeed
+            ? 'text-xs font-extrabold text-[#E65100] bg-[#FFF9F0] px-2.5 py-0.5 rounded-full border border-[#FFB300] mt-1'
+            : 'text-xs font-bold text-[#6D4C41] mt-0.5';
+
+          card.innerHTML = `
+            ${zeroSeedBadge}
+            ${selectedBadge}
+            <div class="${isZeroSeed ? 'mt-4' : ''}">
+              ${createWatermelonSVG(fruit, 76)}
+            </div>
+            <div class="text-sm font-extrabold text-[#3E2723] mt-2">スイカ #${idx + 1}</div>
+            <div class="text-[11px] font-bold text-[#6D4C41]">平均 ${avg}</div>
+            <div class="${seedLabelClass}">タネ：${fruit.seedCount}粒</div>
+            <button type="button" class="btn-farm fruit-detail-btn mt-2.5 px-3 py-1.5 bg-[#FFF9F0] hover:bg-[#FFE0B2] text-[#2E7D32] text-xs font-extrabold rounded-xl border border-[#FFCC80]">
+              ステータスを見る
+            </button>
+          `;
+
+          card.querySelector('.fruit-detail-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openFruitDetailModal(fruit.id);
+          });
+
+          grid.appendChild(card);
+        });
+
+        const confirmBtn = document.getElementById('btn-confirm-final-fruit');
+        const hint = document.getElementById('final-selected-hint');
+        const selectedIdx = state.harvestedFruits.findIndex(f => f.id === state.selectedFinalFruitId);
+        if (selectedIdx >= 0) {
+          confirmBtn.disabled = false;
+          const sel = state.harvestedFruits[selectedIdx];
+          hint.textContent = sel.seedCount === 0
+            ? `スイカ #${selectedIdx + 1}（✨タネ0達成！）を選択中です。`
+            : `スイカ #${selectedIdx + 1}（タネ：${sel.seedCount}粒）を選択中です。`;
+        } else {
+          confirmBtn.disabled = true;
+          hint.textContent = 'スイカを1つタップして選んでください。';
+        }
+      }
+
+      function confirmFinalFruit() {
+        const fruit = state.harvestedFruits.find(f => f.id === state.selectedFinalFruitId);
+        if (!fruit) return;
+
+        const evaluation = evaluateFruit(fruit);
+        state.finalResult = { fruit, evaluation };
+
+        document.getElementById('result-gen-badge').textContent = state.endingReason || `第${state.generation}世代 評価`;
+        document.getElementById('result-rank-badge').textContent = evaluation.rank;
+        document.getElementById('result-title').textContent = evaluation.title;
+        document.getElementById('result-watermelon-svg').innerHTML = createWatermelonSVG(fruit, 150);
+        document.getElementById('result-seed-info').textContent =
+          fruit.seedCount === 0 ? 'タネ：0粒（✨達成！）' : `タネ：${fruit.seedCount}粒`;
+        document.getElementById('result-radar-chart').innerHTML = createRadarChartSVG(fruit.stats, 300);
+
+        document.getElementById('result-stats-list').innerHTML = STAT_KEYS.map(k => `
+          <div class="flex items-center justify-between bg-[#FFF9F0] px-3 py-1.5 rounded-xl border border-[#FFCC80]/70">
+            <span style="color:${STAT_COLORS[k]};">${STAT_LABELS[k]}</span>
+            <span class="text-[#3E2723] font-extrabold">${fruit.stats[k]}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('result-comment-box').textContent = evaluation.comment;
+
+        preparedSharePayload = null;
+        showScreen('screen-result');
+        prepareShareImageAsync(fruit, evaluation);
+      }
+
+      function svgMarkupToDataUrl(svgMarkup) {
+        return new Promise((resolve, reject) => {
+          const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const lines = [];
+        let line = '';
+        for (const ch of text) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      async function generateResultShareCanvas(fruit, evaluation) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 630;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 1200, 630);
+        grad.addColorStop(0, '#FFF9F0');
+        grad.addColorStop(0.6, '#FFF3E0');
+        grad.addColorStop(1, '#E8F5E9');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1200, 630);
+
+        drawRoundRect(ctx, 28, 28, 1144, 574, 32);
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#FFCC80';
+        ctx.stroke();
+
+        ctx.fillStyle = '#2E7D32';
+        ctx.font = '800 32px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillText('スイカのタネがなくなるまで', 72, 92);
+
+        ctx.fillStyle = '#6D4C41';
+        ctx.font = '700 24px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillText(state.endingReason || `第${state.generation}世代`, 72, 132);
+
+        ctx.fillStyle = '#E53935';
+        ctx.font = '800 54px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillText(evaluation.rank, 72, 205);
+
+        ctx.fillStyle = '#3E2723';
+        ctx.font = '800 36px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillText(evaluation.title, 72, 256);
+
+        let yStat = 305;
+        ctx.font = '700 23px "M PLUS Rounded 1c", sans-serif';
+        STAT_KEYS.forEach(k => {
+          ctx.fillStyle = STAT_COLORS[k];
+          ctx.fillText(`${STAT_LABELS[k]}: ${fruit.stats[k]}`, 72, yStat);
+          yStat += 34;
+        });
+        ctx.fillStyle = '#3E2723';
+        ctx.fillText(`タネの数: ${fruit.seedCount}粒`, 72, yStat);
+
+        const commentLines = wrapCanvasText(ctx, evaluation.comment, 650).slice(0, 3);
+        let yComment = 528;
+        ctx.fillStyle = '#1B5E20';
+        ctx.font = '700 20px "M PLUS Rounded 1c", sans-serif';
+        commentLines.forEach(line => {
+          ctx.fillText(line, 72, yComment);
+          yComment += 28;
+        });
+
+        try {
+          const wmImg = await svgMarkupToDataUrl(createWatermelonSVG(fruit, 300));
+          ctx.drawImage(wmImg, 770, 110, 330, 330);
+        } catch (_) {
+          // SVG描画失敗時はスキップ
+        }
+
+        return canvas;
+      }
+
+      async function prepareShareImageAsync(fruit, evaluation) {
+        const wrap = document.getElementById('result-share-preview-wrap');
+        const imgEl = document.getElementById('result-share-preview-img');
+        const statusEl = document.getElementById('result-share-status');
+        try {
+          const canvas = await generateResultShareCanvas(fruit, evaluation);
+          const dataUrl = canvas.toDataURL('image/png');
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          preparedSharePayload = { dataUrl, blob };
+          if (imgEl && wrap) {
+            imgEl.src = dataUrl;
+            wrap.classList.remove('hidden');
+          }
+          if (statusEl) statusEl.textContent = '準備完了';
+        } catch (_) {
+          if (statusEl) statusEl.textContent = 'テキスト共有対応';
+        }
+      }
+
+      function buildShareText() {
+        if (!state.finalResult) return 'スイカのタネがなくなるまで #スイカのタネがなくなるまで';
+        const { fruit, evaluation } = state.finalResult;
+        const reason = state.endingReason ? `（${state.endingReason}）` : '';
+        return `【スイカのタネがなくなるまで】${reason}\n${evaluation.rank}「${evaluation.title}」／タネ${fruit.seedCount}粒\n#スイカのタネがなくなるまで`;
+      }
+
+      async function shareToX() {
+        const text = buildShareText();
+        const pageUrl = window.location.href;
+
+        if (preparedSharePayload && preparedSharePayload.blob && navigator.canShare) {
+          const file = new File([preparedSharePayload.blob], 'watermelon-result.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                title: 'スイカのタネがなくなるまで',
+                text: `${text}\n${pageUrl}`,
+                files: [file]
+              });
+              return;
+            } catch (_) {
+              // キャンセルや非対応時はIntentへフォールバック
+            }
+          }
+        }
+
+        const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(pageUrl)}`;
+        window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      function downloadResultImage() {
+        if (!preparedSharePayload || !preparedSharePayload.dataUrl) {
+          showToast('画像を準備中です。少し待ってから押してください。');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = preparedSharePayload.dataUrl;
+        a.download = 'watermelon-result.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('画像を保存しました。');
+      }
+
+      function triggerGameOver(reason) {
+        clearGrowthTimers();
+        closeDetailModal();
+        document.getElementById('gameover-reason').textContent = reason;
+        showScreen('screen-gameover');
+      }
+
+      // ==========================================
+      // イベント登録・初期化
+      // ==========================================
+      function bindEvents() {
+        document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+        document.getElementById('btn-auto-seeds').addEventListener('click', autoSelectRemainingSeeds);
+        document.getElementById('btn-clear-seeds').addEventListener('click', clearSelectedSeeds);
+        document.getElementById('btn-start-farm').addEventListener('click', startFarming);
+
+        document.querySelectorAll('.seed-sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.seedSortKey = btn.dataset.sort || 'default';
+            renderSeedSelectScreen();
+          });
+        });
+
+        document.getElementById('btn-auto-pair').addEventListener('click', autoPairRemainingFlowers);
+        document.getElementById('btn-reset-pairs').addEventListener('click', resetAllPairs);
+        document.getElementById('btn-pollinate-done').addEventListener('click', completePollination);
+        document.getElementById('btn-next-gen').addEventListener('click', proceedAfterHarvest);
+        document.getElementById('btn-confirm-final-fruit').addEventListener('click', confirmFinalFruit);
+        document.getElementById('btn-share-x').addEventListener('click', shareToX);
+        document.getElementById('btn-download-result-img').addEventListener('click', downloadResultImage);
+        document.getElementById('btn-restart-from-result').addEventListener('click', startNewGame);
+        document.getElementById('btn-restart-from-gameover').addEventListener('click', startNewGame);
+
+        document.getElementById('btn-modal-primary').addEventListener('click', handleModalPrimaryAction);
+        document.getElementById('btn-modal-prev').addEventListener('click', () => navigateDetailModal(-1));
+        document.getElementById('btn-modal-next').addEventListener('click', () => navigateDetailModal(1));
+        document.getElementById('btn-modal-close').addEventListener('click', closeDetailModal);
+        document.getElementById('btn-modal-close-x').addEventListener('click', closeDetailModal);
+
+        const detailModal = document.getElementById('detail-modal');
+        detailModal.addEventListener('click', (e) => {
+          if (e.target === detailModal) closeDetailModal();
+        });
+
+        const modalCard = document.getElementById('detail-modal-card');
+        modalCard.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length === 0) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        modalCard.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || e.changedTouches.length === 0) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx < 0) navigateDetailModal(1);
+            else navigateDetailModal(-1);
+          }
+        }, { passive: true });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const heroEl = document.getElementById('hero-watermelon');
+        if (heroEl) {
+          heroEl.innerHTML = createWatermelonSVG({ stats: { shape: 82 } }, 128);
+        }
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
