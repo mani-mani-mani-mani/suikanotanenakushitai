@@ -348,7 +348,7 @@
         <div id="dex-tabs" class="flex flex-wrap gap-1.5 mb-4">
           <button type="button" data-cat="all" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">すべて (52)</button>
           <button type="button" data-cat="mutation" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">超突然変異 (36)</button>
-          <button type="button" data-cat="poison" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">毒性 (4)</button>
+          <button type="button" data-cat="poison" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">??? (4)</button>
           <button type="button" data-cat="ex" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">タネ0 EX (4)</button>
           <button type="button" data-cat="normal" class="dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">通常 (8)</button>
         </div>
@@ -1605,7 +1605,11 @@
         document.getElementById('dex-progress-pct').textContent = String(pct);
         document.getElementById('dex-progress-bar').style.width = `${pct}%`;
 
+        const hasDiscoveredPoison = DEX_CATALOG.some(e => e.category === 'poison' && Boolean(data[e.id]));
         document.querySelectorAll('.dex-tab-btn').forEach(btn => {
+          if (btn.dataset.cat === 'poison') {
+            btn.textContent = hasDiscoveredPoison ? '毒性 (4)' : '??? (4)';
+          }
           const active = btn.dataset.cat === currentDexCategory;
           btn.className = active
             ? 'dex-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-[#2E7D32] text-white border-[#1B5E20] shadow-sm'
