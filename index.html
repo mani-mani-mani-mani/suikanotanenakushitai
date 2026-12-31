@@ -5,16 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>スイカのタネがなくなるまで</title>
   <meta name="description" content="10世代以内にタネのまったくない最高のスイカを育て上げる育成ゲーム。交配と突然変異を駆使して全52種の図鑑コンプリートを目指そう！">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="スイカのタネがなくなるまで">
-  <meta property="og:description" content="10世代以内にタネのまったくない最高のスイカを育て上げる育成ゲーム。交配と突然変異を駆使して全52種の図鑑コンプリートを目指そう！">
-  <meta property="og:image" content="https://YOUR-USERNAME.github.io/suikanotanenakushitai/ogp.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="スイカのタネがなくなるまで">
-  <meta name="twitter:description" content="10世代以内にタネのまったくない最高のスイカを育て上げる育成ゲーム。">
-  <meta name="twitter:image" content="https://YOUR-USERNAME.github.io/suikanotanenakushitai/ogp.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,6 +106,24 @@
           <button type="button" id="btn-open-dex-start" class="btn-farm w-full sm:w-72 py-3 bg-[#FFF3E0] hover:bg-[#FFE0B2] text-[#5D4037] font-extrabold text-base rounded-full border-2 border-[#FFCC80] shadow-sm">
             図鑑を見る（<span id="start-dex-count">0</span> / 52）
           </button>
+        </div>
+
+        <!-- PR / 広告（プレビュー用カード） -->
+        <div class="ad-slot mt-6 pt-5 border-t-2 border-[#FFE0B2] flex flex-col items-center justify-center max-w-full">
+          <span class="text-[10px] font-bold text-[#8D6E63] mb-1.5 tracking-wider">PR / 広告</span>
+          <div class="w-[290px] max-w-full bg-white border border-[#95a5a6] rounded-xl p-2 flex items-center gap-2.5 text-left shadow-sm">
+            <div class="w-[84px] h-[84px] shrink-0 rounded-lg bg-[#FFF3E0] border border-[#FFCC80] flex flex-col items-center justify-center text-3xl">
+              🍉
+              <span class="text-[9px] font-extrabold text-[#2E7D32] mt-0.5">AD</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-[#1D4ED8] leading-snug">
+                【ふるさと納税】種なしスイカ 1玉（選べるサイズ 4kg〜/6kg〜/9kg〜）
+              </div>
+              <div class="text-[11px] font-bold text-[#3E2723] mt-1">価格：13,000円〜（税込・送料無料）</div>
+              <div class="text-[10px] text-[#8D6E63] mt-0.5">※プレビュー用表示（公開時は楽天リンク）</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -296,6 +304,24 @@
             最初から遊ぶ
           </button>
         </div>
+
+        <!-- PR / 広告（プレビュー用カード） -->
+        <div class="ad-slot mt-6 pt-5 border-t-2 border-[#FFE0B2] flex flex-col items-center justify-center max-w-full">
+          <span class="text-[10px] font-bold text-[#8D6E63] mb-1.5 tracking-wider">PR / 広告</span>
+          <div class="w-[290px] max-w-full bg-white border border-[#95a5a6] rounded-xl p-2 flex items-center gap-2.5 text-left shadow-sm">
+            <div class="w-[84px] h-[84px] shrink-0 rounded-lg bg-[#FFF3E0] border border-[#FFCC80] flex flex-col items-center justify-center text-3xl">
+              🍉
+              <span class="text-[9px] font-extrabold text-[#2E7D32] mt-0.5">AD</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-[#1D4ED8] leading-snug">
+                【ふるさと納税】種なしスイカ 1玉（選べるサイズ 4kg〜/6kg〜/9kg〜）
+              </div>
+              <div class="text-[11px] font-bold text-[#3E2723] mt-1">価格：13,000円〜（税込・送料無料）</div>
+              <div class="text-[10px] text-[#8D6E63] mt-0.5">※プレビュー用表示（公開時は楽天リンク）</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -427,6 +453,7 @@
       const MAX_PLOTS = 9;
       const INITIAL_SEED_COUNT = 20;
       const GROWTH_DURATION_MS = 2000;
+      // 超突然変異の発生確率：1%
       const SUPER_MUTATION_PROB = 0.01;
 
       const STAT_KEYS = ['shape', 'sweetness', 'resistance', 'seedless', 'color'];
@@ -508,6 +535,7 @@
         melon: {
           emoji: '🍈',
           title: '高級網目メロン',
+          excludeStat: null,
           comments: {
             'S+': 'スイカ改良の果てにまさかの高級網目メロンが突然変異！さらに全ステータスが高水準でまとまり、市場の常識を塗り替える伝説級の一玉です。',
             'S': 'スイカから網目メロンへ変異する奇跡の珍品。上品な香りと確かな土台を兼ね備え、贈答品としても十分な存在感があります。',
@@ -518,6 +546,7 @@
         star: {
           emoji: '★',
           title: 'スター・スイカ（星形）',
+          excludeStat: 'shape',
           comments: {
             'S+': '滅多に出ない星形への突然変異に加え、残りの能力が圧巻の完成度！美術品と最高級果実が同居した、歴史に残る奇跡の一玉です。',
             'S': '丸さこそ0ながら、可愛すぎる星形へ変異した激レア個体！品質もしっかりしており、贈答用の人気ブランドとして確立されました。',
@@ -528,6 +557,7 @@
         square: {
           emoji: '■',
           title: 'キューブ・スイカ（四角）',
+          excludeStat: 'shape',
           comments: {
             'S+': '冷蔵庫に完璧に収まる四角形への突然変異に加え、残りのステータスも最高峰！機能美と極上の品質を兼ね備えた伝説のキューブです。',
             'S': '画期的な四角いフォルムへ変異した激レア個体！基礎の出来も申し分なく、ギフト需要で全国から注文が殺到しています。',
@@ -538,6 +568,7 @@
         rainbow: {
           emoji: '🌈',
           title: 'レインボー・スイカ',
+          excludeStat: 'color',
           comments: {
             'S+': '赤さの基準を超越した奇跡の七色変異に加え、残りの能力まで異次元の高水準！美術館が買い取るレベルの伝説的アート果実です。',
             'S': '目を奪う七色のカラーへ変異した激レア個体！土台の仕上がりも良好で、世界中で新ブランドとして高く評価されています。',
@@ -1187,10 +1218,15 @@
         const tier = getMutationTier(effectiveAvg);
 
         let info = null;
-        if (isMelon) info = SPECIAL_MUTATION_INFO.melon;
-        else if (flavorKey) info = FLAVOR_INFO[flavorKey];
-        else if (shapeKey) info = SPECIAL_MUTATION_INFO[shapeKey];
-        else if (colorKey) info = SPECIAL_MUTATION_INFO.rainbow;
+        if (isMelon) {
+          info = SPECIAL_MUTATION_INFO.melon;
+        } else if (flavorKey) {
+          info = FLAVOR_INFO[flavorKey];
+        } else if (shapeKey) {
+          info = SPECIAL_MUTATION_INFO[shapeKey];
+        } else if (colorKey) {
+          info = SPECIAL_MUTATION_INFO.rainbow;
+        }
 
         const baseComment = info.comments[tier];
         const bias = buildMutationBiasComment(fruit.stats, effectiveKeys, effectiveAvg, { isHarsh: tier === 'B' });
